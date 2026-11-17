@@ -1056,9 +1056,16 @@ const (
 )
 
 type AppGetGasSpendParams struct {
-	EndTimestamp   float64  `query:"end_timestamp" api:"required" json:"-"`
-	StartTimestamp float64  `query:"start_timestamp" api:"required" json:"-"`
-	WalletIDs      []string `query:"wallet_ids,omitzero" api:"required" json:"-"`
+	// Unix timestamp in milliseconds, exclusive. Must be greater than or equal to
+	// `start_timestamp`, and the range from `start_timestamp` to `end_timestamp` must
+	// not exceed 30 days.
+	EndTimestamp float64 `query:"end_timestamp" api:"required" json:"-"`
+	// Unix timestamp in milliseconds, inclusive. Must be less than or equal to
+	// `end_timestamp`, and the range from `start_timestamp` to `end_timestamp` must
+	// not exceed 30 days.
+	StartTimestamp float64 `query:"start_timestamp" api:"required" json:"-"`
+	// List of wallet IDs to query gas spend for. Maximum 100.
+	WalletIDs []string `query:"wallet_ids,omitzero" api:"required" json:"-"`
 	paramObj
 }
 

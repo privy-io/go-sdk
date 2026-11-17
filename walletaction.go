@@ -2780,7 +2780,7 @@ type WalletActionGetParams struct {
 	// Request authorization signature. If multiple signatures are required, they
 	// should be comma separated.
 	PrivyAuthorizationSignature param.Opt[string] `header:"privy-authorization-signature,omitzero" json:"-"`
-	// Expandable relations to include on a wallet action response.
+	// Include step-level details in the response.
 	//
 	// Any of "steps".
 	Include WalletActionInclude `query:"include,omitzero" json:"-"`
