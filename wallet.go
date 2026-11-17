@@ -4110,7 +4110,7 @@ func (r *OutputWithPreviousTransactionData) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-type PolicyInput []string
+type PolicyInput []PolicyID
 
 // Input for exporting a wallet (private key or seed phrase) with HPKE encryption.
 type PrivateKeyExportInputResp struct {
@@ -10372,7 +10372,7 @@ type WalletBatchItemInput struct {
 	Entity WalletEntityAssignmentRequestBody `json:"entity,omitzero"`
 	// List of policy IDs for policies that should be enforced on the wallet.
 	// Currently, only one policy is supported per wallet.
-	PolicyIDs []string `json:"policy_ids,omitzero"`
+	PolicyIDs []PolicyID `json:"policy_ids,omitzero" format:"cuid2"`
 	paramObj
 }
 
@@ -12067,6 +12067,53 @@ func (r *WalletRpcResponseUnionDataFee) UnmarshalJSON(data []byte) error {
 
 // Request body for updating a wallet. `owner` and `owner_id` are mutually
 // exclusive.
+type WalletUpdateRequestBodyResp struct {
+	// Additional signers for the wallet.
+	AdditionalSigners AdditionalSignerInputResp `json:"additional_signers"`
+	// A human-readable label for the wallet. Set to null to clear.
+	DisplayName string `json:"display_name" api:"nullable"`
+	// A customer-provided identifier for mapping to external systems. URL-safe
+	// characters only ([a-zA-Z0-9_-]), max 64 chars. Write-once: cannot be changed
+	// once set.
+	ExternalID string `json:"external_id"`
+	// The owner of the resource, specified as a Privy user ID, a P-256 public key, or
+	// null to remove the current owner.
+	Owner OwnerInputUnionResp `json:"owner" api:"nullable"`
+	// The key quorum ID to set as the owner of the resource. If you provide this, do
+	// not specify an owner.
+	OwnerID OwnerIDInput `json:"owner_id" api:"nullable" format:"cuid2"`
+	// An optional list of up to one policy ID to enforce on the wallet.
+	PolicyIDs PolicyInput `json:"policy_ids" format:"cuid2"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		AdditionalSigners respjson.Field
+		DisplayName       respjson.Field
+		ExternalID        respjson.Field
+		Owner             respjson.Field
+		OwnerID           respjson.Field
+		PolicyIDs         respjson.Field
+		ExtraFields       map[string]respjson.Field
+		raw               string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r WalletUpdateRequestBodyResp) RawJSON() string { return r.JSON.raw }
+func (r *WalletUpdateRequestBodyResp) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this WalletUpdateRequestBodyResp to a WalletUpdateRequestBody.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// WalletUpdateRequestBody.Overrides()
+func (r WalletUpdateRequestBodyResp) ToParam() WalletUpdateRequestBody {
+	return param.Override[WalletUpdateRequestBody](json.RawMessage(r.RawJSON()))
+}
+
+// Request body for updating a wallet. `owner` and `owner_id` are mutually
+// exclusive.
 type WalletUpdateRequestBody struct {
 	// A human-readable label for the wallet. Set to null to clear.
 	DisplayName param.Opt[string] `json:"display_name,omitzero"`
@@ -12082,9 +12129,8 @@ type WalletUpdateRequestBody struct {
 	Owner OwnerInputUnion `json:"owner,omitzero"`
 	// Additional signers for the wallet.
 	AdditionalSigners AdditionalSignerInput `json:"additional_signers,omitzero"`
-	// New policy IDs to enforce on the wallet. Currently, only one policy is supported
-	// per wallet.
-	PolicyIDs []string `json:"policy_ids,omitzero"`
+	// An optional list of up to one policy ID to enforce on the wallet.
+	PolicyIDs PolicyInput `json:"policy_ids,omitzero" format:"cuid2"`
 	paramObj
 }
 

@@ -181,7 +181,7 @@ type WalletCreationAdditionalSignerItem struct {
 	// The array of policy IDs that will be applied to wallet requests. If specified,
 	// this will override the base policy IDs set on the wallet. Currently, only one
 	// policy is supported per signer.
-	OverridePolicyIDs []string `json:"override_policy_ids,omitzero"`
+	OverridePolicyIDs []PolicyID `json:"override_policy_ids,omitzero" format:"cuid2"`
 	paramObj
 }
 
@@ -215,7 +215,7 @@ type WalletCreationInput struct {
 	AdditionalSigners []WalletCreationAdditionalSignerItem `json:"additional_signers,omitzero"`
 	// Policy IDs to enforce on the wallet. Currently, only one policy is supported per
 	// wallet.
-	PolicyIDs []string `json:"policy_ids,omitzero"`
+	PolicyIDs []PolicyID `json:"policy_ids,omitzero" format:"cuid2"`
 	paramObj
 }
 

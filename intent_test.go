@@ -751,7 +751,7 @@ func TestIntentUpdateWalletWithOptionalParams(t *testing.T) {
 					},
 				},
 				OwnerID:   privyclient.String("string"),
-				PolicyIDs: []string{"xxxxxxxxxxxxxxxxxxxxxxxx"},
+				PolicyIDs: privyclient.PolicyInput{"xxxxxxxxxxxxxxxxxxxxxxxx"},
 			},
 			PrivyRequestExpiry: privyclient.String("privy-request-expiry"),
 		},

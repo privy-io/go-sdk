@@ -241,6 +241,8 @@ func (r *OwnerInputUser) UnmarshalJSON(data []byte) error {
 
 type P256PublicKey = string
 
+type PolicyID = string
+
 type StellarAddress = string
 
 // A simple success response.

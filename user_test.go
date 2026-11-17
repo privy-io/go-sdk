@@ -42,10 +42,10 @@ func TestUserNewWithOptionalParams(t *testing.T) {
 			ChainType: privyclient.WalletChainTypeEthereum,
 			AdditionalSigners: []privyclient.UserNewParamsWalletAdditionalSigner{{
 				SignerID:          "string",
-				OverridePolicyIDs: []string{"xxxxxxxxxxxxxxxxxxxxxxxx"},
+				OverridePolicyIDs: []privyclient.PolicyID{"xxxxxxxxxxxxxxxxxxxxxxxx"},
 			}},
 			CreateSmartWallet: privyclient.Bool(true),
-			PolicyIDs:         []string{"xxxxxxxxxxxxxxxxxxxxxxxx"},
+			PolicyIDs:         []privyclient.PolicyID{"xxxxxxxxxxxxxxxxxxxxxxxx"},
 		}},
 	})
 	if err != nil {
@@ -490,11 +490,11 @@ func TestUserPregenerateWallets(t *testing.T) {
 				ChainType: privyclient.WalletChainTypeEthereum,
 				AdditionalSigners: []privyclient.WalletCreationAdditionalSignerItem{{
 					SignerID:          "string",
-					OverridePolicyIDs: []string{"xxxxxxxxxxxxxxxxxxxxxxxx"},
+					OverridePolicyIDs: []privyclient.PolicyID{"xxxxxxxxxxxxxxxxxxxxxxxx"},
 				}},
 				CreateSmartWallet: privyclient.Bool(true),
 				ExternalID:        privyclient.String("my-order-123"),
-				PolicyIDs:         []string{"xxxxxxxxxxxxxxxxxxxxxxxx"},
+				PolicyIDs:         []privyclient.PolicyID{"xxxxxxxxxxxxxxxxxxxxxxxx"},
 			}},
 		},
 	)

@@ -1361,12 +1361,12 @@ func (r *IntentResponseUnion) UnmarshalJSON(data []byte) error {
 // [IntentResponseUnion].
 type IntentResponseUnionRequestDetails struct {
 	// This field is a union of [WalletRpcRequestBodyUnionResp],
-	// [TransferRequestBodyResp], [RawSignInputResp],
-	// [WalletIntentResponseRequestDetailsBody], [PolicyIntentRequestDetailsBody],
-	// [PolicyIntentDeleteRequestBody], [PolicyRuleRequestBodyResp],
-	// [RuleIntentDeleteRequestBody], [KeyQuorumUpdateRequestBodyResp],
-	// [KeyQuorumIntentDeleteRequestBody], [ConditionSetIntentDeleteRequestBody],
-	// [ConditionSetItemsRequestBodyResp], [ConditionSetItemIntentDeleteRequestBody]
+	// [TransferRequestBodyResp], [RawSignInputResp], [WalletUpdateRequestBodyResp],
+	// [PolicyIntentRequestDetailsBody], [PolicyIntentDeleteRequestBody],
+	// [PolicyRuleRequestBodyResp], [RuleIntentDeleteRequestBody],
+	// [KeyQuorumUpdateRequestBodyResp], [KeyQuorumIntentDeleteRequestBody],
+	// [ConditionSetIntentDeleteRequestBody], [ConditionSetItemsRequestBodyResp],
+	// [ConditionSetItemIntentDeleteRequestBody]
 	Body   IntentResponseUnionRequestDetailsBody `json:"body"`
 	Method string                                `json:"method"`
 	URL    string                                `json:"url"`
@@ -1454,19 +1454,16 @@ type IntentResponseUnionRequestDetailsBody struct {
 	Nonce WalletActionNonce `json:"nonce"`
 	// This field is from variant [TransferRequestBodyResp].
 	SlippageBps int64 `json:"slippage_bps"`
-	// This field is from variant [WalletIntentResponseRequestDetailsBody].
+	// This field is from variant [WalletUpdateRequestBodyResp].
 	AdditionalSigners AdditionalSignerInputResp `json:"additional_signers"`
-	// This field is from variant [WalletIntentResponseRequestDetailsBody].
-	AuthorizationKeyIDs    []string `json:"authorization_key_ids"`
-	AuthorizationThreshold float64  `json:"authorization_threshold"`
-	DisplayName            string   `json:"display_name"`
-	// This field is from variant [WalletIntentResponseRequestDetailsBody].
+	DisplayName       string                    `json:"display_name"`
+	// This field is from variant [WalletUpdateRequestBodyResp].
 	ExternalID string `json:"external_id"`
-	// This field is from variant [WalletIntentResponseRequestDetailsBody].
+	// This field is from variant [WalletUpdateRequestBodyResp].
 	Owner OwnerInputUnionResp `json:"owner"`
-	// This field is from variant [WalletIntentResponseRequestDetailsBody].
+	// This field is from variant [WalletUpdateRequestBodyResp].
 	OwnerID OwnerIDInput `json:"owner_id"`
-	// This field is from variant [WalletIntentResponseRequestDetailsBody].
+	// This field is from variant [WalletUpdateRequestBodyResp].
 	PolicyIDs PolicyInput `json:"policy_ids"`
 	Name      string      `json:"name"`
 	// This field is from variant [PolicyIntentRequestDetailsBody].
@@ -1475,6 +1472,8 @@ type IntentResponseUnionRequestDetailsBody struct {
 	Action PolicyAction `json:"action"`
 	// This field is from variant [PolicyRuleRequestBodyResp].
 	Conditions []PolicyConditionUnionResp `json:"conditions"`
+	// This field is from variant [KeyQuorumUpdateRequestBodyResp].
+	AuthorizationThreshold float64 `json:"authorization_threshold"`
 	// This field is from variant [KeyQuorumUpdateRequestBodyResp].
 	KeyQuorumIDs []string `json:"key_quorum_ids"`
 	// This field is from variant [KeyQuorumUpdateRequestBodyResp].
@@ -1505,8 +1504,6 @@ type IntentResponseUnionRequestDetailsBody struct {
 		Nonce                          respjson.Field
 		SlippageBps                    respjson.Field
 		AdditionalSigners              respjson.Field
-		AuthorizationKeyIDs            respjson.Field
-		AuthorizationThreshold         respjson.Field
 		DisplayName                    respjson.Field
 		ExternalID                     respjson.Field
 		Owner                          respjson.Field
@@ -1516,6 +1513,7 @@ type IntentResponseUnionRequestDetailsBody struct {
 		Rules                          respjson.Field
 		Action                         respjson.Field
 		Conditions                     respjson.Field
+		AuthorizationThreshold         respjson.Field
 		KeyQuorumIDs                   respjson.Field
 		PublicKeys                     respjson.Field
 		UserIDs                        respjson.Field
@@ -2933,7 +2931,9 @@ func (r *WalletIntentResponse) UnmarshalJSON(data []byte) error {
 
 // The original wallet update request that would be sent to the wallet endpoint
 type WalletIntentResponseRequestDetails struct {
-	Body WalletIntentResponseRequestDetailsBody `json:"body" api:"required"`
+	// Request body for updating a wallet. `owner` and `owner_id` are mutually
+	// exclusive.
+	Body WalletUpdateRequestBodyResp `json:"body" api:"required"`
 	// Any of "PATCH".
 	Method string `json:"method" api:"required"`
 	URL    string `json:"url" api:"required"`
@@ -2950,42 +2950,6 @@ type WalletIntentResponseRequestDetails struct {
 // Returns the unmodified JSON received from the API
 func (r WalletIntentResponseRequestDetails) RawJSON() string { return r.JSON.raw }
 func (r *WalletIntentResponseRequestDetails) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-type WalletIntentResponseRequestDetailsBody struct {
-	// Additional signers for the wallet.
-	AdditionalSigners      AdditionalSignerInputResp `json:"additional_signers"`
-	AuthorizationKeyIDs    []string                  `json:"authorization_key_ids"`
-	AuthorizationThreshold float64                   `json:"authorization_threshold"`
-	DisplayName            string                    `json:"display_name" api:"nullable"`
-	ExternalID             string                    `json:"external_id"`
-	// The owner of the resource, specified as a Privy user ID, a P-256 public key, or
-	// null to remove the current owner.
-	Owner OwnerInputUnionResp `json:"owner" api:"nullable"`
-	// The key quorum ID to set as the owner of the resource. If you provide this, do
-	// not specify an owner.
-	OwnerID OwnerIDInput `json:"owner_id" api:"nullable" format:"cuid2"`
-	// An optional list of up to one policy ID to enforce on the wallet.
-	PolicyIDs PolicyInput `json:"policy_ids" format:"cuid2"`
-	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
-	JSON struct {
-		AdditionalSigners      respjson.Field
-		AuthorizationKeyIDs    respjson.Field
-		AuthorizationThreshold respjson.Field
-		DisplayName            respjson.Field
-		ExternalID             respjson.Field
-		Owner                  respjson.Field
-		OwnerID                respjson.Field
-		PolicyIDs              respjson.Field
-		ExtraFields            map[string]respjson.Field
-		raw                    string
-	} `json:"-"`
-}
-
-// Returns the unmodified JSON received from the API
-func (r WalletIntentResponseRequestDetailsBody) RawJSON() string { return r.JSON.raw }
-func (r *WalletIntentResponseRequestDetailsBody) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 

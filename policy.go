@@ -57,7 +57,7 @@ func (r *PolicyService) New(ctx context.Context, params PolicyNewParams, opts ..
 }
 
 // Update a policy by policy ID.
-func (r *PolicyService) Update(ctx context.Context, policyID string, params PolicyUpdateParams, opts ...option.RequestOption) (res *Policy, err error) {
+func (r *PolicyService) Update(ctx context.Context, policyID PolicyID, params PolicyUpdateParams, opts ...option.RequestOption) (res *Policy, err error) {
 	if !param.IsOmitted(params.PrivyAuthorizationSignature) {
 		opts = append(opts, option.WithHeader("privy-authorization-signature", fmt.Sprintf("%v", params.PrivyAuthorizationSignature.Value)))
 	}
@@ -69,7 +69,7 @@ func (r *PolicyService) Update(ctx context.Context, policyID string, params Poli
 		err = errors.New("missing required policy_id parameter")
 		return nil, err
 	}
-	path := fmt.Sprintf("v1/policies/%s", url.PathEscape(policyID))
+	path := fmt.Sprintf("v1/policies/%s", policyID)
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPatch, path, params, &res, opts...)
 	return res, err
 }
@@ -98,7 +98,7 @@ func (r *PolicyService) ListAutoPaging(ctx context.Context, query PolicyListPara
 }
 
 // Delete a policy by policy ID.
-func (r *PolicyService) Delete(ctx context.Context, policyID string, body PolicyDeleteParams, opts ...option.RequestOption) (res *SuccessResponse, err error) {
+func (r *PolicyService) Delete(ctx context.Context, policyID PolicyID, body PolicyDeleteParams, opts ...option.RequestOption) (res *SuccessResponse, err error) {
 	if !param.IsOmitted(body.PrivyAuthorizationSignature) {
 		opts = append(opts, option.WithHeader("privy-authorization-signature", fmt.Sprintf("%v", body.PrivyAuthorizationSignature.Value)))
 	}
@@ -110,13 +110,13 @@ func (r *PolicyService) Delete(ctx context.Context, policyID string, body Policy
 		err = errors.New("missing required policy_id parameter")
 		return nil, err
 	}
-	path := fmt.Sprintf("v1/policies/%s", url.PathEscape(policyID))
+	path := fmt.Sprintf("v1/policies/%s", policyID)
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodDelete, path, nil, &res, opts...)
 	return res, err
 }
 
 // Create a new rule for a policy.
-func (r *PolicyService) NewRule(ctx context.Context, policyID string, params PolicyNewRuleParams, opts ...option.RequestOption) (res *PolicyRuleResponse, err error) {
+func (r *PolicyService) NewRule(ctx context.Context, policyID PolicyID, params PolicyNewRuleParams, opts ...option.RequestOption) (res *PolicyRuleResponse, err error) {
 	if !param.IsOmitted(params.PrivyAuthorizationSignature) {
 		opts = append(opts, option.WithHeader("privy-authorization-signature", fmt.Sprintf("%v", params.PrivyAuthorizationSignature.Value)))
 	}
@@ -128,7 +128,7 @@ func (r *PolicyService) NewRule(ctx context.Context, policyID string, params Pol
 		err = errors.New("missing required policy_id parameter")
 		return nil, err
 	}
-	path := fmt.Sprintf("v1/policies/%s/rules", url.PathEscape(policyID))
+	path := fmt.Sprintf("v1/policies/%s/rules", policyID)
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, params, &res, opts...)
 	return res, err
 }
@@ -150,19 +150,19 @@ func (r *PolicyService) DeleteRule(ctx context.Context, ruleID string, params Po
 		err = errors.New("missing required rule_id parameter")
 		return nil, err
 	}
-	path := fmt.Sprintf("v1/policies/%s/rules/%s", url.PathEscape(params.PolicyID), url.PathEscape(ruleID))
+	path := fmt.Sprintf("v1/policies/%s/rules/%s", params.PolicyID, url.PathEscape(ruleID))
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodDelete, path, nil, &res, opts...)
 	return res, err
 }
 
 // Get a policy by policy ID.
-func (r *PolicyService) Get(ctx context.Context, policyID string, opts ...option.RequestOption) (res *Policy, err error) {
+func (r *PolicyService) Get(ctx context.Context, policyID PolicyID, opts ...option.RequestOption) (res *Policy, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if policyID == "" {
 		err = errors.New("missing required policy_id parameter")
 		return nil, err
 	}
-	path := fmt.Sprintf("v1/policies/%s", url.PathEscape(policyID))
+	path := fmt.Sprintf("v1/policies/%s", policyID)
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodGet, path, nil, &res, opts...)
 	return res, err
 }
@@ -178,7 +178,7 @@ func (r *PolicyService) GetRule(ctx context.Context, ruleID string, query Policy
 		err = errors.New("missing required rule_id parameter")
 		return nil, err
 	}
-	path := fmt.Sprintf("v1/policies/%s/rules/%s", url.PathEscape(query.PolicyID), url.PathEscape(ruleID))
+	path := fmt.Sprintf("v1/policies/%s/rules/%s", query.PolicyID, url.PathEscape(ruleID))
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodGet, path, nil, &res, opts...)
 	return res, err
 }
@@ -200,7 +200,7 @@ func (r *PolicyService) UpdateRule(ctx context.Context, ruleID string, params Po
 		err = errors.New("missing required rule_id parameter")
 		return nil, err
 	}
-	path := fmt.Sprintf("v1/policies/%s/rules/%s", url.PathEscape(params.PolicyID), url.PathEscape(ruleID))
+	path := fmt.Sprintf("v1/policies/%s/rules/%s", params.PolicyID, url.PathEscape(ruleID))
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPatch, path, params, &res, opts...)
 	return res, err
 }
@@ -1181,9 +1181,8 @@ func (r *PoliciesResponse) UnmarshalJSON(data []byte) error {
 
 // A policy for controlling wallet operations.
 type Policy struct {
-	// Unique ID of the created policy. This will be the primary identifier when using
-	// the policy in the future.
-	ID string `json:"id" api:"required"`
+	// A unique identifier for a policy.
+	ID PolicyID `json:"id" api:"required" format:"cuid2"`
 	// The wallet chain types.
 	//
 	// Any of "ethereum", "solana", "cosmos", "stellar", "sui", "aptos", "movement",
@@ -1603,9 +1602,8 @@ func init() {
 
 // A policy without its rules, as returned when listing policies.
 type PolicyListItem struct {
-	// Unique ID of the created policy. This will be the primary identifier when using
-	// the policy in the future.
-	ID string `json:"id" api:"required"`
+	// A unique identifier for a policy.
+	ID PolicyID `json:"id" api:"required" format:"cuid2"`
 	// The wallet chain types.
 	//
 	// Any of "ethereum", "solana", "cosmos", "stellar", "sui", "aptos", "movement",
@@ -3093,7 +3091,8 @@ func (r *PolicyNewRuleParams) UnmarshalJSON(data []byte) error {
 }
 
 type PolicyDeleteRuleParams struct {
-	PolicyID string `path:"policy_id" api:"required" json:"-"`
+	// A unique identifier for a policy.
+	PolicyID PolicyID `path:"policy_id" api:"required" format:"cuid2" json:"-"`
 	// Request authorization signature. If multiple signatures are required, they
 	// should be comma separated.
 	PrivyAuthorizationSignature param.Opt[string] `header:"privy-authorization-signature,omitzero" json:"-"`
@@ -3104,12 +3103,14 @@ type PolicyDeleteRuleParams struct {
 }
 
 type PolicyGetRuleParams struct {
-	PolicyID string `path:"policy_id" api:"required" json:"-"`
+	// A unique identifier for a policy.
+	PolicyID PolicyID `path:"policy_id" api:"required" format:"cuid2" json:"-"`
 	paramObj
 }
 
 type PolicyUpdateRuleParams struct {
-	PolicyID string `path:"policy_id" api:"required" json:"-"`
+	// A unique identifier for a policy.
+	PolicyID PolicyID `path:"policy_id" api:"required" format:"cuid2" json:"-"`
 	// The rules that apply to each method the policy covers.
 	PolicyRuleRequestBody PolicyRuleRequestBody
 	// Request authorization signature. If multiple signatures are required, they

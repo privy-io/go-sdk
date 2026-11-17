@@ -92,7 +92,7 @@ func TestWalletUpdateWithOptionalParams(t *testing.T) {
 					},
 				},
 				OwnerID:   privyclient.String("string"),
-				PolicyIDs: []string{"tb54eps4z44ed0jepousxi4n"},
+				PolicyIDs: privyclient.PolicyInput{"tb54eps4z44ed0jepousxi4n"},
 			},
 			PrivyAuthorizationSignature: privyclient.String("privy-authorization-signature"),
 			PrivyRequestExpiry:          privyclient.String("privy-request-expiry"),
@@ -391,7 +391,7 @@ func TestWalletNewBatch(t *testing.T) {
 					},
 				},
 				OwnerID:   privyclient.String("string"),
-				PolicyIDs: []string{"xxxxxxxxxxxxxxxxxxxxxxxx"},
+				PolicyIDs: []privyclient.PolicyID{"xxxxxxxxxxxxxxxxxxxxxxxx"},
 			}, {
 				ChainType: privyclient.WalletChainTypeSolana,
 				AdditionalSigners: privyclient.AdditionalSignerInput{privyclient.AdditionalSignerItemInput{
@@ -413,7 +413,7 @@ func TestWalletNewBatch(t *testing.T) {
 					},
 				},
 				OwnerID:   privyclient.String("string"),
-				PolicyIDs: []string{"xxxxxxxxxxxxxxxxxxxxxxxx"},
+				PolicyIDs: []privyclient.PolicyID{"xxxxxxxxxxxxxxxxxxxxxxxx"},
 			}},
 		},
 	})
