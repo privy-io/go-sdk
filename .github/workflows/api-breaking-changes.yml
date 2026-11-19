@@ -1,0 +1,56 @@
+name: API Breaking Changes
+# Informational: reports incompatible public API changes in the release PR against the last
+# published release. Never fails on breaking changes and is not a required check.
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  apidiff:
+    name: apidiff
+    if: github.head_ref == 'release-please--branches--main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          go-version-file: ./go.mod
+
+      - name: Diff API against the last release
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          go install golang.org/x/exp/cmd/apidiff@v0.0.0-20261119141654-b15d094f3610
+          last_tag="v$(git show "$BASE_SHA:.release-please-manifest.json" | jq -er '.["."]')"
+          git worktree add --detach "$RUNNER_TEMP/base" "$last_tag"
+          (cd "$RUNNER_TEMP/base" && apidiff -m -w "$RUNNER_TEMP/base.api" github.com/privy-io/go-sdk)
+          # Changes to the generated `.JSON` metadata structs are noise, and very long lines.
+          changes="$(apidiff -m -incompatible "$RUNNER_TEMP/base.api" github.com/privy-io/go-sdk | grep -v '\.JSON: changed from struct' || true)"
+          {
+            echo "### API breaking changes since \`$last_tag\`"
+            echo
+            if [[ -n "$changes" ]]; then
+              printf '```text\n%s\n```\n' "$changes"
+            else
+              echo 'No incompatible API changes detected.'
+            fi
+          } | tee "$RUNNER_TEMP/apidiff.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Post API diff to the release PR
+        uses: marocchino/sticky-pull-request-comment@773744901bac0e8cbb5a0dc842800d45e9b2b405 # v2
+        with:
+          header: api-breaking-changes
+          path: ${{ runner.temp }}/apidiff.md
