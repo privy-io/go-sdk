@@ -19,7 +19,7 @@ import (
 // automatically. You should not instantiate this service directly, and instead use
 // the [NewFiatService] method instead.
 type FiatService struct {
-	Options []option.RequestOption
+	options []option.RequestOption
 }
 
 // NewFiatService generates a new service that applies the given options to each
@@ -27,7 +27,7 @@ type FiatService struct {
 // is one), and before any request-specific options.
 func NewFiatService(opts ...option.RequestOption) (r FiatService) {
 	r = FiatService{}
-	r.Options = opts
+	r.options = opts
 	return
 }
 

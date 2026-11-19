@@ -30,7 +30,7 @@ import (
 // automatically. You should not instantiate this service directly, and instead use
 // the [NewPolicyService] method instead.
 type PolicyService struct {
-	Options []option.RequestOption
+	options []option.RequestOption
 	// Operations related to policies
 	ConditionSets PolicyConditionSetService
 }
@@ -40,7 +40,7 @@ type PolicyService struct {
 // is one), and before any request-specific options.
 func NewPolicyService(opts ...option.RequestOption) (r PolicyService) {
 	r = PolicyService{}
-	r.Options = opts
+	r.options = opts
 	r.ConditionSets = NewPolicyConditionSetService(opts...)
 	return
 }
@@ -50,7 +50,7 @@ func (r *PolicyService) New(ctx context.Context, params PolicyNewParams, opts ..
 	if !param.IsOmitted(params.PrivyIdempotencyKey) {
 		opts = append(opts, option.WithHeader("privy-idempotency-key", fmt.Sprintf("%v", params.PrivyIdempotencyKey.Value)))
 	}
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	path := "v1/policies"
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, params, &res, opts...)
 	return res, err
@@ -64,7 +64,7 @@ func (r *PolicyService) Update(ctx context.Context, policyID PolicyID, params Po
 	if !param.IsOmitted(params.PrivyRequestExpiry) {
 		opts = append(opts, option.WithHeader("privy-request-expiry", fmt.Sprintf("%v", params.PrivyRequestExpiry.Value)))
 	}
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if policyID == "" {
 		err = errors.New("missing required policy_id parameter")
 		return nil, err
@@ -77,7 +77,7 @@ func (r *PolicyService) Update(ctx context.Context, policyID PolicyID, params Po
 // List policies in an app, excluding rules.
 func (r *PolicyService) List(ctx context.Context, query PolicyListParams, opts ...option.RequestOption) (res *pagination.Cursor[PolicyListItem], err error) {
 	var raw *http.Response
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	opts = append([]option.RequestOption{option.WithResponseInto(&raw)}, opts...)
 	path := "v1/policies"
 	cfg, err := requestconfig.NewRequestConfig(ctx, http.MethodGet, path, query, &res, opts...)
@@ -105,7 +105,7 @@ func (r *PolicyService) Delete(ctx context.Context, policyID PolicyID, body Poli
 	if !param.IsOmitted(body.PrivyRequestExpiry) {
 		opts = append(opts, option.WithHeader("privy-request-expiry", fmt.Sprintf("%v", body.PrivyRequestExpiry.Value)))
 	}
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if policyID == "" {
 		err = errors.New("missing required policy_id parameter")
 		return nil, err
@@ -123,7 +123,7 @@ func (r *PolicyService) NewRule(ctx context.Context, policyID PolicyID, params P
 	if !param.IsOmitted(params.PrivyRequestExpiry) {
 		opts = append(opts, option.WithHeader("privy-request-expiry", fmt.Sprintf("%v", params.PrivyRequestExpiry.Value)))
 	}
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if policyID == "" {
 		err = errors.New("missing required policy_id parameter")
 		return nil, err
@@ -141,7 +141,7 @@ func (r *PolicyService) DeleteRule(ctx context.Context, ruleID string, params Po
 	if !param.IsOmitted(params.PrivyRequestExpiry) {
 		opts = append(opts, option.WithHeader("privy-request-expiry", fmt.Sprintf("%v", params.PrivyRequestExpiry.Value)))
 	}
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if params.PolicyID == "" {
 		err = errors.New("missing required policy_id parameter")
 		return nil, err
@@ -157,7 +157,7 @@ func (r *PolicyService) DeleteRule(ctx context.Context, ruleID string, params Po
 
 // Get a policy by policy ID.
 func (r *PolicyService) Get(ctx context.Context, policyID PolicyID, opts ...option.RequestOption) (res *Policy, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if policyID == "" {
 		err = errors.New("missing required policy_id parameter")
 		return nil, err
@@ -169,7 +169,7 @@ func (r *PolicyService) Get(ctx context.Context, policyID PolicyID, opts ...opti
 
 // Get a rule by policy ID and rule ID.
 func (r *PolicyService) GetRule(ctx context.Context, ruleID string, query PolicyGetRuleParams, opts ...option.RequestOption) (res *PolicyRuleResponse, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if query.PolicyID == "" {
 		err = errors.New("missing required policy_id parameter")
 		return nil, err
@@ -191,7 +191,7 @@ func (r *PolicyService) UpdateRule(ctx context.Context, ruleID string, params Po
 	if !param.IsOmitted(params.PrivyRequestExpiry) {
 		opts = append(opts, option.WithHeader("privy-request-expiry", fmt.Sprintf("%v", params.PrivyRequestExpiry.Value)))
 	}
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if params.PolicyID == "" {
 		err = errors.New("missing required policy_id parameter")
 		return nil, err

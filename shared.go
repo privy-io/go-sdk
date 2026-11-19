@@ -18,7 +18,7 @@ import (
 // automatically. You should not instantiate this service directly, and instead use
 // the [NewSharedService] method instead.
 type SharedService struct {
-	Options []option.RequestOption
+	options []option.RequestOption
 }
 
 // NewSharedService generates a new service that applies the given options to each
@@ -26,7 +26,7 @@ type SharedService struct {
 // is one), and before any request-specific options.
 func NewSharedService(opts ...option.RequestOption) (r SharedService) {
 	r = SharedService{}
-	r.Options = opts
+	r.options = opts
 	return
 }
 

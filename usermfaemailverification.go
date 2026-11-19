@@ -26,7 +26,7 @@ import (
 // automatically. You should not instantiate this service directly, and instead use
 // the [NewUserMfaEmailVerificationService] method instead.
 type UserMfaEmailVerificationService struct {
-	Options []option.RequestOption
+	options []option.RequestOption
 }
 
 // NewUserMfaEmailVerificationService generates a new service that applies the
@@ -34,7 +34,7 @@ type UserMfaEmailVerificationService struct {
 // client's options (if there is one), and before any request-specific options.
 func NewUserMfaEmailVerificationService(opts ...option.RequestOption) (r UserMfaEmailVerificationService) {
 	r = UserMfaEmailVerificationService{}
-	r.Options = opts
+	r.options = opts
 	return
 }
 
@@ -43,7 +43,7 @@ func (r *UserMfaEmailVerificationService) Init(ctx context.Context, userID strin
 	if !param.IsOmitted(body.UserJwt) {
 		opts = append(opts, option.WithHeader("privy-user-token", fmt.Sprintf("%v", body.UserJwt)))
 	}
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if userID == "" {
 		err = errors.New("missing required user_id parameter")
 		return nil, err
@@ -58,7 +58,7 @@ func (r *UserMfaEmailVerificationService) Verify(ctx context.Context, userID str
 	if !param.IsOmitted(params.UserJwt) {
 		opts = append(opts, option.WithHeader("privy-user-token", fmt.Sprintf("%v", params.UserJwt)))
 	}
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if userID == "" {
 		err = errors.New("missing required user_id parameter")
 		return nil, err

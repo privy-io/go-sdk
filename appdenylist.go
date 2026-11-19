@@ -28,7 +28,7 @@ import (
 // automatically. You should not instantiate this service directly, and instead use
 // the [NewAppDenylistService] method instead.
 type AppDenylistService struct {
-	Options []option.RequestOption
+	options []option.RequestOption
 }
 
 // NewAppDenylistService generates a new service that applies the given options to
@@ -36,14 +36,14 @@ type AppDenylistService struct {
 // there is one), and before any request-specific options.
 func NewAppDenylistService(opts ...option.RequestOption) (r AppDenylistService) {
 	r = AppDenylistService{}
-	r.Options = opts
+	r.options = opts
 	return
 }
 
 // Add a new entry to the denylist for an app. Adding an entry that already exists
 // returns the existing entry.
 func (r *AppDenylistService) New(ctx context.Context, appID string, body AppDenylistNewParams, opts ...option.RequestOption) (res *DenylistEntry, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if appID == "" {
 		err = errors.New("missing required app_id parameter")
 		return nil, err
@@ -57,7 +57,7 @@ func (r *AppDenylistService) New(ctx context.Context, appID string, body AppDeny
 // logging in or linking the account.
 func (r *AppDenylistService) List(ctx context.Context, appID string, query AppDenylistListParams, opts ...option.RequestOption) (res *pagination.Cursor[DenylistEntry], err error) {
 	var raw *http.Response
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	opts = append([]option.RequestOption{option.WithResponseInto(&raw)}, opts...)
 	if appID == "" {
 		err = errors.New("missing required app_id parameter")
@@ -85,7 +85,7 @@ func (r *AppDenylistService) ListAutoPaging(ctx context.Context, appID string, q
 // Remove an entry from the denylist for an app by its ID. Get entry IDs from the
 // list denylist entries endpoint.
 func (r *AppDenylistService) Delete(ctx context.Context, appID string, body AppDenylistDeleteParams, opts ...option.RequestOption) (err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	opts = append([]option.RequestOption{option.WithHeader("Accept", "*/*")}, opts...)
 	if appID == "" {
 		err = errors.New("missing required app_id parameter")

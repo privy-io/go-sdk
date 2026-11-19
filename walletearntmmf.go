@@ -27,7 +27,7 @@ import (
 // automatically. You should not instantiate this service directly, and instead use
 // the [NewWalletEarnTmmfService] method instead.
 type WalletEarnTmmfService struct {
-	Options []option.RequestOption
+	options []option.RequestOption
 }
 
 // NewWalletEarnTmmfService generates a new service that applies the given options
@@ -35,7 +35,7 @@ type WalletEarnTmmfService struct {
 // there is one), and before any request-specific options.
 func NewWalletEarnTmmfService(opts ...option.RequestOption) (r WalletEarnTmmfService) {
 	r = WalletEarnTmmfService{}
-	r.Options = opts
+	r.options = opts
 	return
 }
 
@@ -52,7 +52,7 @@ func (r *WalletEarnTmmfService) Deposit(ctx context.Context, walletID string, pa
 	if !param.IsOmitted(params.PrivyRequestExpiry) {
 		opts = append(opts, option.WithHeader("privy-request-expiry", fmt.Sprintf("%v", params.PrivyRequestExpiry.Value)))
 	}
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if walletID == "" {
 		err = errors.New("missing required wallet_id parameter")
 		return nil, err
@@ -65,7 +65,7 @@ func (r *WalletEarnTmmfService) Deposit(ctx context.Context, walletID string, pa
 // Returns a page of the wallet's tMMF positions for all providers: shares, their
 // USD value at the latest NAV, pending dividends, and pending orders.
 func (r *WalletEarnTmmfService) ListPositions(ctx context.Context, walletID string, query WalletEarnTmmfListPositionsParams, opts ...option.RequestOption) (res *TmmfPositionResponse, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if walletID == "" {
 		err = errors.New("missing required wallet_id parameter")
 		return nil, err
@@ -79,7 +79,7 @@ func (r *WalletEarnTmmfService) ListPositions(ctx context.Context, walletID stri
 // approved the wallet's user, e.g. an organization; the response reports whether
 // it also approved the wallet.
 func (r *WalletEarnTmmfService) Register(ctx context.Context, walletID string, body WalletEarnTmmfRegisterParams, opts ...option.RequestOption) (res *TmmfWalletResponse, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if walletID == "" {
 		err = errors.New("missing required wallet_id parameter")
 		return nil, err
@@ -102,7 +102,7 @@ func (r *WalletEarnTmmfService) Withdraw(ctx context.Context, walletID string, p
 	if !param.IsOmitted(params.PrivyRequestExpiry) {
 		opts = append(opts, option.WithHeader("privy-request-expiry", fmt.Sprintf("%v", params.PrivyRequestExpiry.Value)))
 	}
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if walletID == "" {
 		err = errors.New("missing required wallet_id parameter")
 		return nil, err

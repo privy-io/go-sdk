@@ -13,7 +13,7 @@ import (
 // automatically. You should not instantiate this service directly, and instead use
 // the [NewOnrampService] method instead.
 type OnrampService struct {
-	Options []option.RequestOption
+	options []option.RequestOption
 }
 
 // NewOnrampService generates a new service that applies the given options to each
@@ -21,6 +21,6 @@ type OnrampService struct {
 // is one), and before any request-specific options.
 func NewOnrampService(opts ...option.RequestOption) (r OnrampService) {
 	r = OnrampService{}
-	r.Options = opts
+	r.options = opts
 	return
 }

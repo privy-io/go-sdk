@@ -25,7 +25,7 @@ import (
 // automatically. You should not instantiate this service directly, and instead use
 // the [NewTransactionService] method instead.
 type TransactionService struct {
-	Options []option.RequestOption
+	options []option.RequestOption
 }
 
 // NewTransactionService generates a new service that applies the given options to
@@ -33,13 +33,13 @@ type TransactionService struct {
 // there is one), and before any request-specific options.
 func NewTransactionService(opts ...option.RequestOption) (r TransactionService) {
 	r = TransactionService{}
-	r.Options = opts
+	r.options = opts
 	return
 }
 
 // Get a transaction by transaction ID.
 func (r *TransactionService) Get(ctx context.Context, transactionID string, opts ...option.RequestOption) (res *Transaction, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if transactionID == "" {
 		err = errors.New("missing required transaction_id parameter")
 		return nil, err

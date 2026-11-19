@@ -13,7 +13,7 @@ import (
 // automatically. You should not instantiate this service directly, and instead use
 // the [NewFundingService] method instead.
 type FundingService struct {
-	Options []option.RequestOption
+	options []option.RequestOption
 }
 
 // NewFundingService generates a new service that applies the given options to each
@@ -21,6 +21,6 @@ type FundingService struct {
 // is one), and before any request-specific options.
 func NewFundingService(opts ...option.RequestOption) (r FundingService) {
 	r = FundingService{}
-	r.Options = opts
+	r.options = opts
 	return
 }

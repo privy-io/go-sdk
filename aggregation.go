@@ -13,7 +13,7 @@ import (
 // automatically. You should not instantiate this service directly, and instead use
 // the [NewAggregationService] method instead.
 type AggregationService struct {
-	Options []option.RequestOption
+	options []option.RequestOption
 }
 
 // NewAggregationService generates a new service that applies the given options to
@@ -21,6 +21,6 @@ type AggregationService struct {
 // there is one), and before any request-specific options.
 func NewAggregationService(opts ...option.RequestOption) (r AggregationService) {
 	r = AggregationService{}
-	r.Options = opts
+	r.options = opts
 	return
 }

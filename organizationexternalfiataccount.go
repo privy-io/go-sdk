@@ -26,7 +26,7 @@ import (
 // automatically. You should not instantiate this service directly, and instead use
 // the [NewOrganizationExternalFiatAccountService] method instead.
 type OrganizationExternalFiatAccountService struct {
-	Options []option.RequestOption
+	options []option.RequestOption
 }
 
 // NewOrganizationExternalFiatAccountService generates a new service that applies
@@ -34,14 +34,14 @@ type OrganizationExternalFiatAccountService struct {
 // client's options (if there is one), and before any request-specific options.
 func NewOrganizationExternalFiatAccountService(opts ...option.RequestOption) (r OrganizationExternalFiatAccountService) {
 	r = OrganizationExternalFiatAccountService{}
-	r.Options = opts
+	r.options = opts
 	return
 }
 
 // Creates an external fiat account linked to an organization for use in offramp
 // transfers.
 func (r *OrganizationExternalFiatAccountService) New(ctx context.Context, organizationID string, body OrganizationExternalFiatAccountNewParams, opts ...option.RequestOption) (res *OrganizationExternalFiatAccountResponse, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if organizationID == "" {
 		err = errors.New("missing required organization_id parameter")
 		return nil, err
@@ -53,7 +53,7 @@ func (r *OrganizationExternalFiatAccountService) New(ctx context.Context, organi
 
 // Returns a list of external fiat accounts linked to an organization.
 func (r *OrganizationExternalFiatAccountService) List(ctx context.Context, organizationID string, query OrganizationExternalFiatAccountListParams, opts ...option.RequestOption) (res *ListOrganizationExternalFiatAccountsResponse, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if organizationID == "" {
 		err = errors.New("missing required organization_id parameter")
 		return nil, err
@@ -65,7 +65,7 @@ func (r *OrganizationExternalFiatAccountService) List(ctx context.Context, organ
 
 // Deletes an external fiat account linked to an organization.
 func (r *OrganizationExternalFiatAccountService) Delete(ctx context.Context, accountID string, body OrganizationExternalFiatAccountDeleteParams, opts ...option.RequestOption) (res *SuccessResponse, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if body.OrganizationID == "" {
 		err = errors.New("missing required organization_id parameter")
 		return nil, err
@@ -81,7 +81,7 @@ func (r *OrganizationExternalFiatAccountService) Delete(ctx context.Context, acc
 
 // Returns a single external fiat account linked to an organization.
 func (r *OrganizationExternalFiatAccountService) Get(ctx context.Context, accountID string, query OrganizationExternalFiatAccountGetParams, opts ...option.RequestOption) (res *OrganizationExternalFiatAccountResponse, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if query.OrganizationID == "" {
 		err = errors.New("missing required organization_id parameter")
 		return nil, err

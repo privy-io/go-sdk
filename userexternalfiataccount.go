@@ -26,7 +26,7 @@ import (
 // automatically. You should not instantiate this service directly, and instead use
 // the [NewUserExternalFiatAccountService] method instead.
 type UserExternalFiatAccountService struct {
-	Options []option.RequestOption
+	options []option.RequestOption
 }
 
 // NewUserExternalFiatAccountService generates a new service that applies the given
@@ -34,13 +34,13 @@ type UserExternalFiatAccountService struct {
 // options (if there is one), and before any request-specific options.
 func NewUserExternalFiatAccountService(opts ...option.RequestOption) (r UserExternalFiatAccountService) {
 	r = UserExternalFiatAccountService{}
-	r.Options = opts
+	r.options = opts
 	return
 }
 
 // Creates an external fiat account linked to a user for use in offramp transfers.
 func (r *UserExternalFiatAccountService) New(ctx context.Context, userID string, body UserExternalFiatAccountNewParams, opts ...option.RequestOption) (res *ExternalFiatAccountResponse, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if userID == "" {
 		err = errors.New("missing required user_id parameter")
 		return nil, err
@@ -52,7 +52,7 @@ func (r *UserExternalFiatAccountService) New(ctx context.Context, userID string,
 
 // Returns a list of external fiat accounts linked to a user.
 func (r *UserExternalFiatAccountService) List(ctx context.Context, userID string, query UserExternalFiatAccountListParams, opts ...option.RequestOption) (res *ListExternalFiatAccountsResponse, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if userID == "" {
 		err = errors.New("missing required user_id parameter")
 		return nil, err
@@ -64,7 +64,7 @@ func (r *UserExternalFiatAccountService) List(ctx context.Context, userID string
 
 // Deletes an external fiat account linked to a user.
 func (r *UserExternalFiatAccountService) Delete(ctx context.Context, accountID string, body UserExternalFiatAccountDeleteParams, opts ...option.RequestOption) (res *SuccessResponse, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if body.UserID == "" {
 		err = errors.New("missing required user_id parameter")
 		return nil, err
@@ -80,7 +80,7 @@ func (r *UserExternalFiatAccountService) Delete(ctx context.Context, accountID s
 
 // Returns a single external fiat account linked to a user.
 func (r *UserExternalFiatAccountService) Get(ctx context.Context, accountID string, query UserExternalFiatAccountGetParams, opts ...option.RequestOption) (res *ExternalFiatAccountResponse, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if query.UserID == "" {
 		err = errors.New("missing required user_id parameter")
 		return nil, err

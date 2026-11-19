@@ -30,7 +30,7 @@ import (
 // automatically. You should not instantiate this service directly, and instead use
 // the [NewIntentService] method instead.
 type IntentService struct {
-	Options []option.RequestOption
+	options []option.RequestOption
 }
 
 // NewIntentService generates a new service that applies the given options to each
@@ -38,7 +38,7 @@ type IntentService struct {
 // is one), and before any request-specific options.
 func NewIntentService(opts ...option.RequestOption) (r IntentService) {
 	r = IntentService{}
-	r.Options = opts
+	r.options = opts
 	return
 }
 
@@ -49,7 +49,7 @@ func NewIntentService(opts ...option.RequestOption) (r IntentService) {
 // parameters only narrow this scoped result set.
 func (r *IntentService) List(ctx context.Context, query IntentListParams, opts ...option.RequestOption) (res *pagination.Cursor[IntentResponseUnion], err error) {
 	var raw *http.Response
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	opts = append([]option.RequestOption{option.WithResponseInto(&raw)}, opts...)
 	path := "v1/intents"
 	cfg, err := requestconfig.NewRequestConfig(ctx, http.MethodGet, path, query, &res, opts...)
@@ -76,7 +76,7 @@ func (r *IntentService) ListAutoPaging(ctx context.Context, query IntentListPara
 // Authorize a pending intent by providing a signature. Can be called by the wallet
 // owner (via user token) or with the app secret.
 func (r *IntentService) Authorize(ctx context.Context, intentID string, body IntentAuthorizeParams, opts ...option.RequestOption) (res *IntentResponseUnion, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if intentID == "" {
 		err = errors.New("missing required intent_id parameter")
 		return nil, err
@@ -92,7 +92,7 @@ func (r *IntentService) NewConditionSetItems(ctx context.Context, conditionSetID
 	if !param.IsOmitted(params.PrivyRequestExpiry) {
 		opts = append(opts, option.WithHeader("privy-request-expiry", fmt.Sprintf("%v", params.PrivyRequestExpiry.Value)))
 	}
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if conditionSetID == "" {
 		err = errors.New("missing required condition_set_id parameter")
 		return nil, err
@@ -108,7 +108,7 @@ func (r *IntentService) NewPolicyRule(ctx context.Context, policyID string, para
 	if !param.IsOmitted(params.PrivyRequestExpiry) {
 		opts = append(opts, option.WithHeader("privy-request-expiry", fmt.Sprintf("%v", params.PrivyRequestExpiry.Value)))
 	}
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if policyID == "" {
 		err = errors.New("missing required policy_id parameter")
 		return nil, err
@@ -124,7 +124,7 @@ func (r *IntentService) DeleteConditionSet(ctx context.Context, conditionSetID s
 	if !param.IsOmitted(body.PrivyRequestExpiry) {
 		opts = append(opts, option.WithHeader("privy-request-expiry", fmt.Sprintf("%v", body.PrivyRequestExpiry.Value)))
 	}
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if conditionSetID == "" {
 		err = errors.New("missing required condition_set_id parameter")
 		return nil, err
@@ -140,7 +140,7 @@ func (r *IntentService) DeleteConditionSetItem(ctx context.Context, conditionSet
 	if !param.IsOmitted(params.PrivyRequestExpiry) {
 		opts = append(opts, option.WithHeader("privy-request-expiry", fmt.Sprintf("%v", params.PrivyRequestExpiry.Value)))
 	}
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if params.ConditionSetID == "" {
 		err = errors.New("missing required condition_set_id parameter")
 		return nil, err
@@ -160,7 +160,7 @@ func (r *IntentService) DeleteKeyQuorum(ctx context.Context, keyQuorumID string,
 	if !param.IsOmitted(body.PrivyRequestExpiry) {
 		opts = append(opts, option.WithHeader("privy-request-expiry", fmt.Sprintf("%v", body.PrivyRequestExpiry.Value)))
 	}
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if keyQuorumID == "" {
 		err = errors.New("missing required key_quorum_id parameter")
 		return nil, err
@@ -176,7 +176,7 @@ func (r *IntentService) DeletePolicy(ctx context.Context, policyID string, body 
 	if !param.IsOmitted(body.PrivyRequestExpiry) {
 		opts = append(opts, option.WithHeader("privy-request-expiry", fmt.Sprintf("%v", body.PrivyRequestExpiry.Value)))
 	}
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if policyID == "" {
 		err = errors.New("missing required policy_id parameter")
 		return nil, err
@@ -192,7 +192,7 @@ func (r *IntentService) DeletePolicyRule(ctx context.Context, ruleID string, par
 	if !param.IsOmitted(params.PrivyRequestExpiry) {
 		opts = append(opts, option.WithHeader("privy-request-expiry", fmt.Sprintf("%v", params.PrivyRequestExpiry.Value)))
 	}
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if params.PolicyID == "" {
 		err = errors.New("missing required policy_id parameter")
 		return nil, err
@@ -212,7 +212,7 @@ func (r *IntentService) DeletePolicyRule(ctx context.Context, ruleID string, par
 // retrieve only intents that the authenticated user created, must approve, or has
 // signed. Unrelated intents return a 404 response.
 func (r *IntentService) Get(ctx context.Context, intentID string, opts ...option.RequestOption) (res *IntentResponseUnion, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if intentID == "" {
 		err = errors.New("missing required intent_id parameter")
 		return nil, err
@@ -228,7 +228,7 @@ func (r *IntentService) RawSign(ctx context.Context, walletID string, params Int
 	if !param.IsOmitted(params.PrivyRequestExpiry) {
 		opts = append(opts, option.WithHeader("privy-request-expiry", fmt.Sprintf("%v", params.PrivyRequestExpiry.Value)))
 	}
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if walletID == "" {
 		err = errors.New("missing required wallet_id parameter")
 		return nil, err
@@ -241,7 +241,7 @@ func (r *IntentService) RawSign(ctx context.Context, walletID string, params Int
 // Reject a pending intent, preventing it from being executed. Can be called by the
 // intent creator (via user token) or with the app secret.
 func (r *IntentService) Reject(ctx context.Context, intentID string, opts ...option.RequestOption) (res *IntentResponseUnion, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if intentID == "" {
 		err = errors.New("missing required intent_id parameter")
 		return nil, err
@@ -257,7 +257,7 @@ func (r *IntentService) Rpc(ctx context.Context, walletID string, params IntentR
 	if !param.IsOmitted(params.PrivyRequestExpiry) {
 		opts = append(opts, option.WithHeader("privy-request-expiry", fmt.Sprintf("%v", params.PrivyRequestExpiry.Value)))
 	}
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if walletID == "" {
 		err = errors.New("missing required wallet_id parameter")
 		return nil, err
@@ -273,7 +273,7 @@ func (r *IntentService) Transfer(ctx context.Context, walletID string, params In
 	if !param.IsOmitted(params.PrivyRequestExpiry) {
 		opts = append(opts, option.WithHeader("privy-request-expiry", fmt.Sprintf("%v", params.PrivyRequestExpiry.Value)))
 	}
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if walletID == "" {
 		err = errors.New("missing required wallet_id parameter")
 		return nil, err
@@ -289,7 +289,7 @@ func (r *IntentService) UpdateConditionSetItems(ctx context.Context, conditionSe
 	if !param.IsOmitted(params.PrivyRequestExpiry) {
 		opts = append(opts, option.WithHeader("privy-request-expiry", fmt.Sprintf("%v", params.PrivyRequestExpiry.Value)))
 	}
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if conditionSetID == "" {
 		err = errors.New("missing required condition_set_id parameter")
 		return nil, err
@@ -305,7 +305,7 @@ func (r *IntentService) UpdateKeyQuorum(ctx context.Context, keyQuorumID string,
 	if !param.IsOmitted(params.PrivyRequestExpiry) {
 		opts = append(opts, option.WithHeader("privy-request-expiry", fmt.Sprintf("%v", params.PrivyRequestExpiry.Value)))
 	}
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if keyQuorumID == "" {
 		err = errors.New("missing required key_quorum_id parameter")
 		return nil, err
@@ -321,7 +321,7 @@ func (r *IntentService) UpdatePolicy(ctx context.Context, policyID string, param
 	if !param.IsOmitted(params.PrivyRequestExpiry) {
 		opts = append(opts, option.WithHeader("privy-request-expiry", fmt.Sprintf("%v", params.PrivyRequestExpiry.Value)))
 	}
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if policyID == "" {
 		err = errors.New("missing required policy_id parameter")
 		return nil, err
@@ -337,7 +337,7 @@ func (r *IntentService) UpdatePolicyRule(ctx context.Context, ruleID string, par
 	if !param.IsOmitted(params.PrivyRequestExpiry) {
 		opts = append(opts, option.WithHeader("privy-request-expiry", fmt.Sprintf("%v", params.PrivyRequestExpiry.Value)))
 	}
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if params.PolicyID == "" {
 		err = errors.New("missing required policy_id parameter")
 		return nil, err
@@ -357,7 +357,7 @@ func (r *IntentService) UpdateWallet(ctx context.Context, walletID string, param
 	if !param.IsOmitted(params.PrivyRequestExpiry) {
 		opts = append(opts, option.WithHeader("privy-request-expiry", fmt.Sprintf("%v", params.PrivyRequestExpiry.Value)))
 	}
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if walletID == "" {
 		err = errors.New("missing required wallet_id parameter")
 		return nil, err

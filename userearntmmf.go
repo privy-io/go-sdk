@@ -25,7 +25,7 @@ import (
 // automatically. You should not instantiate this service directly, and instead use
 // the [NewUserEarnTmmfService] method instead.
 type UserEarnTmmfService struct {
-	Options []option.RequestOption
+	options []option.RequestOption
 }
 
 // NewUserEarnTmmfService generates a new service that applies the given options to
@@ -33,14 +33,14 @@ type UserEarnTmmfService struct {
 // there is one), and before any request-specific options.
 func NewUserEarnTmmfService(opts ...option.RequestOption) (r UserEarnTmmfService) {
 	r = UserEarnTmmfService{}
-	r.Options = opts
+	r.options = opts
 	return
 }
 
 // Returns a user's registration with each tMMF provider and a page of the wallets
 // registered for it, with each status read live from the provider.
 func (r *UserEarnTmmfService) Get(ctx context.Context, userID string, query UserEarnTmmfGetParams, opts ...option.RequestOption) (res *TmmfUserResponse, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if userID == "" {
 		err = errors.New("missing required user_id parameter")
 		return nil, err

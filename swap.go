@@ -16,7 +16,7 @@ import (
 // automatically. You should not instantiate this service directly, and instead use
 // the [NewSwapService] method instead.
 type SwapService struct {
-	Options []option.RequestOption
+	options []option.RequestOption
 }
 
 // NewSwapService generates a new service that applies the given options to each
@@ -24,7 +24,7 @@ type SwapService struct {
 // is one), and before any request-specific options.
 func NewSwapService(opts ...option.RequestOption) (r SwapService) {
 	r = SwapService{}
-	r.Options = opts
+	r.options = opts
 	return
 }
 

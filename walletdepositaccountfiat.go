@@ -26,7 +26,7 @@ import (
 // automatically. You should not instantiate this service directly, and instead use
 // the [NewWalletDepositAccountFiatService] method instead.
 type WalletDepositAccountFiatService struct {
-	Options []option.RequestOption
+	options []option.RequestOption
 }
 
 // NewWalletDepositAccountFiatService generates a new service that applies the
@@ -34,7 +34,7 @@ type WalletDepositAccountFiatService struct {
 // client's options (if there is one), and before any request-specific options.
 func NewWalletDepositAccountFiatService(opts ...option.RequestOption) (r WalletDepositAccountFiatService) {
 	r = WalletDepositAccountFiatService{}
-	r.Options = opts
+	r.options = opts
 	return
 }
 
@@ -42,7 +42,7 @@ func NewWalletDepositAccountFiatService(opts ...option.RequestOption) (r WalletD
 // deposit instructions will be converted to the specified crypto asset and
 // delivered to the wallet.
 func (r *WalletDepositAccountFiatService) New(ctx context.Context, walletID string, body WalletDepositAccountFiatNewParams, opts ...option.RequestOption) (res *FiatDepositAccountResponse, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if walletID == "" {
 		err = errors.New("missing required wallet_id parameter")
 		return nil, err
@@ -54,7 +54,7 @@ func (r *WalletDepositAccountFiatService) New(ctx context.Context, walletID stri
 
 // Returns a list of fiat deposit accounts linked to a wallet.
 func (r *WalletDepositAccountFiatService) List(ctx context.Context, walletID string, query WalletDepositAccountFiatListParams, opts ...option.RequestOption) (res *ListFiatDepositAccountsResponse, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if walletID == "" {
 		err = errors.New("missing required wallet_id parameter")
 		return nil, err
@@ -66,7 +66,7 @@ func (r *WalletDepositAccountFiatService) List(ctx context.Context, walletID str
 
 // Returns a single fiat deposit account linked to a wallet.
 func (r *WalletDepositAccountFiatService) Get(ctx context.Context, depositAccountID string, query WalletDepositAccountFiatGetParams, opts ...option.RequestOption) (res *FiatDepositAccountResponse, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if query.WalletID == "" {
 		err = errors.New("missing required wallet_id parameter")
 		return nil, err

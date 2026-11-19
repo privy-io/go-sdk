@@ -13,7 +13,7 @@ import (
 // automatically. You should not instantiate this service directly, and instead use
 // the [NewYieldService] method instead.
 type YieldService struct {
-	Options []option.RequestOption
+	options []option.RequestOption
 }
 
 // NewYieldService generates a new service that applies the given options to each
@@ -21,6 +21,6 @@ type YieldService struct {
 // is one), and before any request-specific options.
 func NewYieldService(opts ...option.RequestOption) (r YieldService) {
 	r = YieldService{}
-	r.Options = opts
+	r.options = opts
 	return
 }

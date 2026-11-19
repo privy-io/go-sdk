@@ -27,7 +27,7 @@ import (
 // automatically. You should not instantiate this service directly, and instead use
 // the [NewWalletTransactionService] method instead.
 type WalletTransactionService struct {
-	Options []option.RequestOption
+	options []option.RequestOption
 }
 
 // NewWalletTransactionService generates a new service that applies the given
@@ -35,13 +35,13 @@ type WalletTransactionService struct {
 // options (if there is one), and before any request-specific options.
 func NewWalletTransactionService(opts ...option.RequestOption) (r WalletTransactionService) {
 	r = WalletTransactionService{}
-	r.Options = opts
+	r.options = opts
 	return
 }
 
 // Get incoming and outgoing transactions of a wallet by wallet ID.
 func (r *WalletTransactionService) Get(ctx context.Context, walletID string, query WalletTransactionGetParams, opts ...option.RequestOption) (res *WalletTransactionGetResponse, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if walletID == "" {
 		err = errors.New("missing required wallet_id parameter")
 		return nil, err

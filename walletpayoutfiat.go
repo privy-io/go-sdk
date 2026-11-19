@@ -26,7 +26,7 @@ import (
 // automatically. You should not instantiate this service directly, and instead use
 // the [NewWalletPayoutFiatService] method instead.
 type WalletPayoutFiatService struct {
-	Options []option.RequestOption
+	options []option.RequestOption
 }
 
 // NewWalletPayoutFiatService generates a new service that applies the given
@@ -34,7 +34,7 @@ type WalletPayoutFiatService struct {
 // options (if there is one), and before any request-specific options.
 func NewWalletPayoutFiatService(opts ...option.RequestOption) (r WalletPayoutFiatService) {
 	r = WalletPayoutFiatService{}
-	r.Options = opts
+	r.options = opts
 	return
 }
 
@@ -51,7 +51,7 @@ func (r *WalletPayoutFiatService) New(ctx context.Context, walletID string, para
 	if !param.IsOmitted(params.PrivyRequestExpiry) {
 		opts = append(opts, option.WithHeader("privy-request-expiry", fmt.Sprintf("%v", params.PrivyRequestExpiry.Value)))
 	}
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if walletID == "" {
 		err = errors.New("missing required wallet_id parameter")
 		return nil, err

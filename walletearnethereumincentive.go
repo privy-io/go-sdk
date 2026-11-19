@@ -27,7 +27,7 @@ import (
 // automatically. You should not instantiate this service directly, and instead use
 // the [NewWalletEarnEthereumIncentiveService] method instead.
 type WalletEarnEthereumIncentiveService struct {
-	Options []option.RequestOption
+	options []option.RequestOption
 }
 
 // NewWalletEarnEthereumIncentiveService generates a new service that applies the
@@ -35,14 +35,14 @@ type WalletEarnEthereumIncentiveService struct {
 // client's options (if there is one), and before any request-specific options.
 func NewWalletEarnEthereumIncentiveService(opts ...option.RequestOption) (r WalletEarnEthereumIncentiveService) {
 	r = WalletEarnEthereumIncentiveService{}
-	r.Options = opts
+	r.options = opts
 	return
 }
 
 // Retrieve all incentive rewards for a wallet on a given chain, with claimed and
 // claimable amounts per token.
 func (r *WalletEarnEthereumIncentiveService) List(ctx context.Context, walletID string, query WalletEarnEthereumIncentiveListParams, opts ...option.RequestOption) (res *EarnIncentiveRewardsResponse, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if walletID == "" {
 		err = errors.New("missing required wallet_id parameter")
 		return nil, err
@@ -63,7 +63,7 @@ func (r *WalletEarnEthereumIncentiveService) Claim(ctx context.Context, walletID
 	if !param.IsOmitted(params.PrivyRequestExpiry) {
 		opts = append(opts, option.WithHeader("privy-request-expiry", fmt.Sprintf("%v", params.PrivyRequestExpiry.Value)))
 	}
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if walletID == "" {
 		err = errors.New("missing required wallet_id parameter")
 		return nil, err

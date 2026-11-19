@@ -13,7 +13,7 @@ import (
 // automatically. You should not instantiate this service directly, and instead use
 // the [NewClientAuthService] method instead.
 type ClientAuthService struct {
-	Options []option.RequestOption
+	options []option.RequestOption
 }
 
 // NewClientAuthService generates a new service that applies the given options to
@@ -21,7 +21,7 @@ type ClientAuthService struct {
 // there is one), and before any request-specific options.
 func NewClientAuthService(opts ...option.RequestOption) (r ClientAuthService) {
 	r = ClientAuthService{}
-	r.Options = opts
+	r.options = opts
 	return
 }
 

@@ -23,7 +23,7 @@ import (
 // automatically. You should not instantiate this service directly, and instead use
 // the [NewWalletDepositAccountCryptoOrderService] method instead.
 type WalletDepositAccountCryptoOrderService struct {
-	Options []option.RequestOption
+	options []option.RequestOption
 }
 
 // NewWalletDepositAccountCryptoOrderService generates a new service that applies
@@ -31,7 +31,7 @@ type WalletDepositAccountCryptoOrderService struct {
 // client's options (if there is one), and before any request-specific options.
 func NewWalletDepositAccountCryptoOrderService(opts ...option.RequestOption) (r WalletDepositAccountCryptoOrderService) {
 	r = WalletDepositAccountCryptoOrderService{}
-	r.Options = opts
+	r.options = opts
 	return
 }
 
@@ -39,7 +39,7 @@ func NewWalletDepositAccountCryptoOrderService(opts ...option.RequestOption) (r 
 // `{id, status}`. The path wallet is the destination (same as create). Accepts an
 // app secret or a user / wallet-signer JWT (`privy-app-id`).
 func (r *WalletDepositAccountCryptoOrderService) Get(ctx context.Context, orderID string, query WalletDepositAccountCryptoOrderGetParams, opts ...option.RequestOption) (res *GetCryptoDepositAccountOrderResponse, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if query.WalletID == "" {
 		err = errors.New("missing required wallet_id parameter")
 		return nil, err

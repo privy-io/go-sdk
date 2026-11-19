@@ -29,7 +29,7 @@ import (
 // automatically. You should not instantiate this service directly, and instead use
 // the [NewWalletActionService] method instead.
 type WalletActionService struct {
-	Options []option.RequestOption
+	options []option.RequestOption
 }
 
 // NewWalletActionService generates a new service that applies the given options to
@@ -37,7 +37,7 @@ type WalletActionService struct {
 // there is one), and before any request-specific options.
 func NewWalletActionService(opts ...option.RequestOption) (r WalletActionService) {
 	r = WalletActionService{}
-	r.Options = opts
+	r.options = opts
 	return
 }
 
@@ -47,7 +47,7 @@ func (r *WalletActionService) Get(ctx context.Context, actionID string, params W
 	if !param.IsOmitted(params.PrivyAuthorizationSignature) {
 		opts = append(opts, option.WithHeader("privy-authorization-signature", fmt.Sprintf("%v", params.PrivyAuthorizationSignature.Value)))
 	}
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if params.WalletID == "" {
 		err = errors.New("missing required wallet_id parameter")
 		return nil, err
@@ -1742,9 +1742,10 @@ const (
 type TmmfProviderWalletStatus string
 
 const (
-	TmmfProviderWalletStatusCreated  TmmfProviderWalletStatus = "created"
-	TmmfProviderWalletStatusApproved TmmfProviderWalletStatus = "approved"
-	TmmfProviderWalletStatusRejected TmmfProviderWalletStatus = "rejected"
+	TmmfProviderWalletStatusCreated     TmmfProviderWalletStatus = "created"
+	TmmfProviderWalletStatusApproved    TmmfProviderWalletStatus = "approved"
+	TmmfProviderWalletStatusRejected    TmmfProviderWalletStatus = "rejected"
+	TmmfProviderWalletStatusDeactivated TmmfProviderWalletStatus = "deactivated"
 )
 
 // Request body for registering a wallet with a tMMF provider for the wallet's

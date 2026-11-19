@@ -27,7 +27,7 @@ import (
 // automatically. You should not instantiate this service directly, and instead use
 // the [NewAppService] method instead.
 type AppService struct {
-	Options []option.RequestOption
+	options []option.RequestOption
 	// Operations related to app settings and allowlist management
 	Allowlist AppAllowlistService
 	// Operations related to app settings and allowlist management
@@ -39,7 +39,7 @@ type AppService struct {
 // is one), and before any request-specific options.
 func NewAppService(opts ...option.RequestOption) (r AppService) {
 	r = AppService{}
-	r.Options = opts
+	r.options = opts
 	r.Allowlist = NewAppAllowlistService(opts...)
 	r.Denylist = NewAppDenylistService(opts...)
 	return
@@ -47,7 +47,7 @@ func NewAppService(opts ...option.RequestOption) (r AppService) {
 
 // Get the settings and configuration for an app.
 func (r *AppService) Get(ctx context.Context, appID string, opts ...option.RequestOption) (res *AppResponse, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if appID == "" {
 		err = errors.New("missing required app_id parameter")
 		return nil, err
@@ -60,7 +60,7 @@ func (r *AppService) Get(ctx context.Context, appID string, opts ...option.Reque
 // Get aggregated Privy gas credits charged for a set of wallets over a time range.
 // Maximum 100 wallet IDs and 30-day range per request.
 func (r *AppService) GetGasSpend(ctx context.Context, query AppGetGasSpendParams, opts ...option.RequestOption) (res *GasSpendResponseBody, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	path := "v1/apps/gas_spend"
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodGet, path, query, &res, opts...)
 	return res, err
@@ -68,7 +68,7 @@ func (r *AppService) GetGasSpend(ctx context.Context, query AppGetGasSpendParams
 
 // Get the test accounts and credentials for an app.
 func (r *AppService) GetTestCredentials(ctx context.Context, appID string, opts ...option.RequestOption) (res *TestAccountsResponse, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if appID == "" {
 		err = errors.New("missing required app_id parameter")
 		return nil, err

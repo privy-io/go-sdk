@@ -26,7 +26,7 @@ import (
 // automatically. You should not instantiate this service directly, and instead use
 // the [NewPolicyConditionSetService] method instead.
 type PolicyConditionSetService struct {
-	Options []option.RequestOption
+	options []option.RequestOption
 }
 
 // NewPolicyConditionSetService generates a new service that applies the given
@@ -34,14 +34,14 @@ type PolicyConditionSetService struct {
 // options (if there is one), and before any request-specific options.
 func NewPolicyConditionSetService(opts ...option.RequestOption) (r PolicyConditionSetService) {
 	r = PolicyConditionSetService{}
-	r.Options = opts
+	r.options = opts
 	return
 }
 
 // List condition sets in an app.
 func (r *PolicyConditionSetService) List(ctx context.Context, query PolicyConditionSetListParams, opts ...option.RequestOption) (res *pagination.Cursor[ConditionSet], err error) {
 	var raw *http.Response
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	opts = append([]option.RequestOption{option.WithResponseInto(&raw)}, opts...)
 	path := "v1/condition_sets"
 	cfg, err := requestconfig.NewRequestConfig(ctx, http.MethodGet, path, query, &res, opts...)

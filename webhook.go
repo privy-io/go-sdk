@@ -17,7 +17,7 @@ import (
 // automatically. You should not instantiate this service directly, and instead use
 // the [NewWebhookService] method instead.
 type WebhookService struct {
-	Options []option.RequestOption
+	options []option.RequestOption
 }
 
 // NewWebhookService generates a new service that applies the given options to each
@@ -25,7 +25,7 @@ type WebhookService struct {
 // is one), and before any request-specific options.
 func NewWebhookService(opts ...option.RequestOption) (r WebhookService) {
 	r = WebhookService{}
-	r.Options = opts
+	r.options = opts
 	return
 }
 
@@ -1272,8 +1272,8 @@ const (
 	SeedPhraseExportWebhookPayloadTypeWalletSeedPhraseExport SeedPhraseExportWebhookPayloadType = "wallet.seed_phrase_export"
 )
 
-// Payload for the tmmf.wallet.updated webhook event: a register request created or
-// confirmed a tMMF wallet.
+// Payload for the tmmf.wallet.updated webhook event: the status of a tMMF wallet
+// with the provider changed.
 type TmmfWalletUpdatedWebhookPayload struct {
 	// Blockchain address of the registered wallet.
 	Address string `json:"address" api:"required"`
@@ -1299,6 +1299,12 @@ type TmmfWalletUpdatedWebhookPayload struct {
 	UserID string `json:"user_id" api:"required"`
 	// ID of the Privy wallet registered to trade and hold fund shares.
 	WalletID string `json:"wallet_id" api:"required"`
+	// Unix timestamp in milliseconds when the provider emitted the event of the
+	// change; absent when no provider event reported it.
+	EmittedAt int64 `json:"emitted_at"`
+	// The provider's sequence number of the change, higher for later changes to the
+	// resource; absent when no provider event reported it.
+	Sequence int64 `json:"sequence"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Address     respjson.Field
@@ -1311,6 +1317,8 @@ type TmmfWalletUpdatedWebhookPayload struct {
 		UpdatedAt   respjson.Field
 		UserID      respjson.Field
 		WalletID    respjson.Field
+		EmittedAt   respjson.Field
+		Sequence    respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -6310,8 +6318,12 @@ type UnsafeUnwrapWebhookEventUnion struct {
 	Address string `json:"address"`
 	Chain   string `json:"chain"`
 	// This field is from variant [TmmfWalletUpdatedWebhookPayload].
-	UpdatedAt       int64  `json:"updated_at"`
-	WalletID        string `json:"wallet_id"`
+	UpdatedAt int64  `json:"updated_at"`
+	WalletID  string `json:"wallet_id"`
+	// This field is from variant [TmmfWalletUpdatedWebhookPayload].
+	EmittedAt int64 `json:"emitted_at"`
+	// This field is from variant [TmmfWalletUpdatedWebhookPayload].
+	Sequence        int64  `json:"sequence"`
 	Caip2           string `json:"caip2"`
 	TransactionHash string `json:"transaction_hash"`
 	TransactionID   string `json:"transaction_id"`
@@ -6454,6 +6466,8 @@ type UnsafeUnwrapWebhookEventUnion struct {
 		Chain                      respjson.Field
 		UpdatedAt                  respjson.Field
 		WalletID                   respjson.Field
+		EmittedAt                  respjson.Field
+		Sequence                   respjson.Field
 		Caip2                      respjson.Field
 		TransactionHash            respjson.Field
 		TransactionID              respjson.Field

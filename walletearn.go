@@ -13,7 +13,7 @@ import (
 // automatically. You should not instantiate this service directly, and instead use
 // the [NewWalletEarnService] method instead.
 type WalletEarnService struct {
-	Options []option.RequestOption
+	options []option.RequestOption
 	// Operations related to wallet actions
 	Ethereum WalletEarnEthereumService
 	// Operations related to wallet actions
@@ -25,7 +25,7 @@ type WalletEarnService struct {
 // there is one), and before any request-specific options.
 func NewWalletEarnService(opts ...option.RequestOption) (r WalletEarnService) {
 	r = WalletEarnService{}
-	r.Options = opts
+	r.options = opts
 	r.Ethereum = NewWalletEarnEthereumService(opts...)
 	r.Tmmf = NewWalletEarnTmmfService(opts...)
 	return

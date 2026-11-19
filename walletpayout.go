@@ -13,7 +13,7 @@ import (
 // automatically. You should not instantiate this service directly, and instead use
 // the [NewWalletPayoutService] method instead.
 type WalletPayoutService struct {
-	Options []option.RequestOption
+	options []option.RequestOption
 	// Operations related to fiat onramping and offramping
 	Fiat WalletPayoutFiatService
 }
@@ -23,7 +23,7 @@ type WalletPayoutService struct {
 // there is one), and before any request-specific options.
 func NewWalletPayoutService(opts ...option.RequestOption) (r WalletPayoutService) {
 	r = WalletPayoutService{}
-	r.Options = opts
+	r.options = opts
 	r.Fiat = NewWalletPayoutFiatService(opts...)
 	return
 }

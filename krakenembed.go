@@ -13,7 +13,7 @@ import (
 // automatically. You should not instantiate this service directly, and instead use
 // the [NewKrakenEmbedService] method instead.
 type KrakenEmbedService struct {
-	Options []option.RequestOption
+	options []option.RequestOption
 }
 
 // NewKrakenEmbedService generates a new service that applies the given options to
@@ -21,6 +21,6 @@ type KrakenEmbedService struct {
 // there is one), and before any request-specific options.
 func NewKrakenEmbedService(opts ...option.RequestOption) (r KrakenEmbedService) {
 	r = KrakenEmbedService{}
-	r.Options = opts
+	r.options = opts
 	return
 }

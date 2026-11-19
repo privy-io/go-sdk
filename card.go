@@ -13,7 +13,7 @@ import (
 // automatically. You should not instantiate this service directly, and instead use
 // the [NewCardService] method instead.
 type CardService struct {
-	Options []option.RequestOption
+	options []option.RequestOption
 }
 
 // NewCardService generates a new service that applies the given options to each
@@ -21,6 +21,6 @@ type CardService struct {
 // is one), and before any request-specific options.
 func NewCardService(opts ...option.RequestOption) (r CardService) {
 	r = CardService{}
-	r.Options = opts
+	r.options = opts
 	return
 }

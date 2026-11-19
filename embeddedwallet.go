@@ -18,7 +18,7 @@ import (
 // automatically. You should not instantiate this service directly, and instead use
 // the [NewEmbeddedWalletService] method instead.
 type EmbeddedWalletService struct {
-	Options []option.RequestOption
+	options []option.RequestOption
 }
 
 // NewEmbeddedWalletService generates a new service that applies the given options
@@ -26,7 +26,7 @@ type EmbeddedWalletService struct {
 // there is one), and before any request-specific options.
 func NewEmbeddedWalletService(opts ...option.RequestOption) (r EmbeddedWalletService) {
 	r = EmbeddedWalletService{}
-	r.Options = opts
+	r.options = opts
 	return
 }
 

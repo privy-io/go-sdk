@@ -13,7 +13,7 @@ import (
 // automatically. You should not instantiate this service directly, and instead use
 // the [NewCrossAppService] method instead.
 type CrossAppService struct {
-	Options []option.RequestOption
+	options []option.RequestOption
 }
 
 // NewCrossAppService generates a new service that applies the given options to
@@ -21,6 +21,6 @@ type CrossAppService struct {
 // there is one), and before any request-specific options.
 func NewCrossAppService(opts ...option.RequestOption) (r CrossAppService) {
 	r = CrossAppService{}
-	r.Options = opts
+	r.options = opts
 	return
 }

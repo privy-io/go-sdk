@@ -30,7 +30,7 @@ import (
 // automatically. You should not instantiate this service directly, and instead use
 // the [NewUserService] method instead.
 type UserService struct {
-	Options []option.RequestOption
+	options []option.RequestOption
 	Earn    UserEarnService
 	// Operations related to fiat onramping and offramping
 	ExternalFiatAccounts UserExternalFiatAccountService
@@ -44,7 +44,7 @@ type UserService struct {
 // is one), and before any request-specific options.
 func NewUserService(opts ...option.RequestOption) (r UserService) {
 	r = UserService{}
-	r.Options = opts
+	r.options = opts
 	r.Earn = NewUserEarnService(opts...)
 	r.ExternalFiatAccounts = NewUserExternalFiatAccountService(opts...)
 	r.KYC = NewUserKYCService(opts...)
@@ -55,7 +55,7 @@ func NewUserService(opts ...option.RequestOption) (r UserService) {
 // Create a new user with linked accounts. Optionally pre-generate embedded wallets
 // for the user.
 func (r *UserService) New(ctx context.Context, body UserNewParams, opts ...option.RequestOption) (res *User, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	path := "v1/users"
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, body, &res, opts...)
 	return res, err
@@ -64,7 +64,7 @@ func (r *UserService) New(ctx context.Context, body UserNewParams, opts ...optio
 // Get all users in your app.
 func (r *UserService) List(ctx context.Context, query UserListParams, opts ...option.RequestOption) (res *pagination.Cursor[User], err error) {
 	var raw *http.Response
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	opts = append([]option.RequestOption{option.WithResponseInto(&raw)}, opts...)
 	path := "v1/users"
 	cfg, err := requestconfig.NewRequestConfig(ctx, http.MethodGet, path, query, &res, opts...)
@@ -86,7 +86,7 @@ func (r *UserService) ListAutoPaging(ctx context.Context, query UserListParams, 
 
 // Delete a user by user ID.
 func (r *UserService) Delete(ctx context.Context, userID string, opts ...option.RequestOption) (err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	opts = append([]option.RequestOption{option.WithHeader("Accept", "*/*")}, opts...)
 	if userID == "" {
 		err = errors.New("missing required user_id parameter")
@@ -99,7 +99,7 @@ func (r *UserService) Delete(ctx context.Context, userID string, opts ...option.
 
 // Freezes a user by user ID, blocking new logins and revoking active sessions.
 func (r *UserService) Freeze(ctx context.Context, userID string, opts ...option.RequestOption) (res *SuccessResponse, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if userID == "" {
 		err = errors.New("missing required user_id parameter")
 		return nil, err
@@ -111,7 +111,7 @@ func (r *UserService) Freeze(ctx context.Context, userID string, opts ...option.
 
 // Get a user by user ID.
 func (r *UserService) Get(ctx context.Context, userID string, opts ...option.RequestOption) (res *User, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if userID == "" {
 		err = errors.New("missing required user_id parameter")
 		return nil, err
@@ -123,7 +123,7 @@ func (r *UserService) Get(ctx context.Context, userID string, opts ...option.Req
 
 // Looks up a user by their custom auth ID.
 func (r *UserService) GetByCustomAuthID(ctx context.Context, body UserGetByCustomAuthIDParams, opts ...option.RequestOption) (res *User, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	path := "v1/users/custom_auth/id"
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, body, &res, opts...)
 	return res, err
@@ -131,7 +131,7 @@ func (r *UserService) GetByCustomAuthID(ctx context.Context, body UserGetByCusto
 
 // Looks up a user by their Discord username.
 func (r *UserService) GetByDiscordUsername(ctx context.Context, body UserGetByDiscordUsernameParams, opts ...option.RequestOption) (res *User, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	path := "v1/users/discord/username"
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, body, &res, opts...)
 	return res, err
@@ -139,7 +139,7 @@ func (r *UserService) GetByDiscordUsername(ctx context.Context, body UserGetByDi
 
 // Looks up a user by their email address.
 func (r *UserService) GetByEmailAddress(ctx context.Context, body UserGetByEmailAddressParams, opts ...option.RequestOption) (res *User, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	path := "v1/users/email/address"
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, body, &res, opts...)
 	return res, err
@@ -147,7 +147,7 @@ func (r *UserService) GetByEmailAddress(ctx context.Context, body UserGetByEmail
 
 // Looks up a user by their Farcaster ID.
 func (r *UserService) GetByFarcasterID(ctx context.Context, body UserGetByFarcasterIDParams, opts ...option.RequestOption) (res *User, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	path := "v1/users/farcaster/fid"
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, body, &res, opts...)
 	return res, err
@@ -155,7 +155,7 @@ func (r *UserService) GetByFarcasterID(ctx context.Context, body UserGetByFarcas
 
 // Looks up a user by their Github username.
 func (r *UserService) GetByGitHubUsername(ctx context.Context, body UserGetByGitHubUsernameParams, opts ...option.RequestOption) (res *User, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	path := "v1/users/github/username"
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, body, &res, opts...)
 	return res, err
@@ -163,7 +163,7 @@ func (r *UserService) GetByGitHubUsername(ctx context.Context, body UserGetByGit
 
 // Looks up a user by their phone number.
 func (r *UserService) GetByPhoneNumber(ctx context.Context, body UserGetByPhoneNumberParams, opts ...option.RequestOption) (res *User, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	path := "v1/users/phone/number"
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, body, &res, opts...)
 	return res, err
@@ -171,7 +171,7 @@ func (r *UserService) GetByPhoneNumber(ctx context.Context, body UserGetByPhoneN
 
 // Looks up a user by their smart wallet address.
 func (r *UserService) GetBySmartWalletAddress(ctx context.Context, body UserGetBySmartWalletAddressParams, opts ...option.RequestOption) (res *User, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	path := "v1/users/smart_wallet/address"
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, body, &res, opts...)
 	return res, err
@@ -179,7 +179,7 @@ func (r *UserService) GetBySmartWalletAddress(ctx context.Context, body UserGetB
 
 // Looks up a user by their Telegram user ID.
 func (r *UserService) GetByTelegramUserID(ctx context.Context, body UserGetByTelegramUserIDParams, opts ...option.RequestOption) (res *User, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	path := "v1/users/telegram/telegram_user_id"
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, body, &res, opts...)
 	return res, err
@@ -187,7 +187,7 @@ func (r *UserService) GetByTelegramUserID(ctx context.Context, body UserGetByTel
 
 // Looks up a user by their Telegram username.
 func (r *UserService) GetByTelegramUsername(ctx context.Context, body UserGetByTelegramUsernameParams, opts ...option.RequestOption) (res *User, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	path := "v1/users/telegram/username"
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, body, &res, opts...)
 	return res, err
@@ -195,7 +195,7 @@ func (r *UserService) GetByTelegramUsername(ctx context.Context, body UserGetByT
 
 // Looks up a user by their Twitter subject.
 func (r *UserService) GetByTwitterSubject(ctx context.Context, body UserGetByTwitterSubjectParams, opts ...option.RequestOption) (res *User, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	path := "v1/users/twitter/subject"
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, body, &res, opts...)
 	return res, err
@@ -203,7 +203,7 @@ func (r *UserService) GetByTwitterSubject(ctx context.Context, body UserGetByTwi
 
 // Looks up a user by their Twitter username.
 func (r *UserService) GetByTwitterUsername(ctx context.Context, body UserGetByTwitterUsernameParams, opts ...option.RequestOption) (res *User, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	path := "v1/users/twitter/username"
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, body, &res, opts...)
 	return res, err
@@ -211,7 +211,7 @@ func (r *UserService) GetByTwitterUsername(ctx context.Context, body UserGetByTw
 
 // Looks up a user by their wallet address.
 func (r *UserService) GetByWalletAddress(ctx context.Context, body UserGetByWalletAddressParams, opts ...option.RequestOption) (res *User, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	path := "v1/users/wallet/address"
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, body, &res, opts...)
 	return res, err
@@ -219,7 +219,7 @@ func (r *UserService) GetByWalletAddress(ctx context.Context, body UserGetByWall
 
 // Creates an embedded wallet for an existing user.
 func (r *UserService) PregenerateWallets(ctx context.Context, userID string, body UserPregenerateWalletsParams, opts ...option.RequestOption) (res *User, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if userID == "" {
 		err = errors.New("missing required user_id parameter")
 		return nil, err
@@ -231,7 +231,7 @@ func (r *UserService) PregenerateWallets(ctx context.Context, userID string, bod
 
 // Search users by search term, emails, phone numbers, or wallet addresses.
 func (r *UserService) Search(ctx context.Context, body UserSearchParams, opts ...option.RequestOption) (res *User, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	path := "v1/users/search"
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, body, &res, opts...)
 	return res, err
@@ -239,7 +239,7 @@ func (r *UserService) Search(ctx context.Context, body UserSearchParams, opts ..
 
 // Adds custom metadata to a user by user ID.
 func (r *UserService) SetCustomMetadata(ctx context.Context, userID string, body UserSetCustomMetadataParams, opts ...option.RequestOption) (res *User, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if userID == "" {
 		err = errors.New("missing required user_id parameter")
 		return nil, err
@@ -251,7 +251,7 @@ func (r *UserService) SetCustomMetadata(ctx context.Context, userID string, body
 
 // Unfreezes a user by user ID, restoring their ability to log in.
 func (r *UserService) Unfreeze(ctx context.Context, userID string, opts ...option.RequestOption) (res *SuccessResponse, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if userID == "" {
 		err = errors.New("missing required user_id parameter")
 		return nil, err
@@ -263,7 +263,7 @@ func (r *UserService) Unfreeze(ctx context.Context, userID string, opts ...optio
 
 // Unlinks a user linked account.
 func (r *UserService) UnlinkLinkedAccount(ctx context.Context, userID string, body UserUnlinkLinkedAccountParams, opts ...option.RequestOption) (res *User, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if userID == "" {
 		err = errors.New("missing required user_id parameter")
 		return nil, err

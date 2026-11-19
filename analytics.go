@@ -13,7 +13,7 @@ import (
 // automatically. You should not instantiate this service directly, and instead use
 // the [NewAnalyticsService] method instead.
 type AnalyticsService struct {
-	Options []option.RequestOption
+	options []option.RequestOption
 }
 
 // NewAnalyticsService generates a new service that applies the given options to
@@ -21,6 +21,6 @@ type AnalyticsService struct {
 // there is one), and before any request-specific options.
 func NewAnalyticsService(opts ...option.RequestOption) (r AnalyticsService) {
 	r = AnalyticsService{}
-	r.Options = opts
+	r.options = opts
 	return
 }

@@ -25,7 +25,7 @@ import (
 // automatically. You should not instantiate this service directly, and instead use
 // the [NewUserKYCService] method instead.
 type UserKYCService struct {
-	Options []option.RequestOption
+	options []option.RequestOption
 }
 
 // NewUserKYCService generates a new service that applies the given options to each
@@ -33,13 +33,13 @@ type UserKYCService struct {
 // is one), and before any request-specific options.
 func NewUserKYCService(opts ...option.RequestOption) (r UserKYCService) {
 	r = UserKYCService{}
-	r.Options = opts
+	r.options = opts
 	return
 }
 
 // Returns KYC status for all providers the user has initiated KYC with.
 func (r *UserKYCService) List(ctx context.Context, userID string, opts ...option.RequestOption) (res *KYCStatusListResponse, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if userID == "" {
 		err = errors.New("missing required user_id parameter")
 		return nil, err
@@ -52,7 +52,7 @@ func (r *UserKYCService) List(ctx context.Context, userID string, opts ...option
 // Generates a hosted KYC link for the user and returns the current KYC status
 // snapshot.
 func (r *UserKYCService) InitiateLinks(ctx context.Context, userID string, body UserKYCInitiateLinksParams, opts ...option.RequestOption) (res *KYCStatusResponse, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if userID == "" {
 		err = errors.New("missing required user_id parameter")
 		return nil, err
@@ -64,7 +64,7 @@ func (r *UserKYCService) InitiateLinks(ctx context.Context, userID string, body 
 
 // Generates a Bridge terms-of-service acceptance link for the user.
 func (r *UserKYCService) InitiateTos(ctx context.Context, userID string, body UserKYCInitiateTosParams, opts ...option.RequestOption) (res *KyxTosResponse, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if userID == "" {
 		err = errors.New("missing required user_id parameter")
 		return nil, err
@@ -78,7 +78,7 @@ func (r *UserKYCService) InitiateTos(ctx context.Context, userID string, body Us
 // on later calls. Stripe Link can supply identity details, but an email is still
 // required to create a customer.
 func (r *UserKYCService) Submit(ctx context.Context, userID string, body UserKYCSubmitParams, opts ...option.RequestOption) (res *KYCStatusResponse, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if userID == "" {
 		err = errors.New("missing required user_id parameter")
 		return nil, err

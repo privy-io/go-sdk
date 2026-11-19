@@ -29,7 +29,7 @@ import (
 // automatically. You should not instantiate this service directly, and instead use
 // the [NewWalletDepositAccountCryptoService] method instead.
 type WalletDepositAccountCryptoService struct {
-	Options []option.RequestOption
+	options []option.RequestOption
 	// Operations related to wallets
 	Orders WalletDepositAccountCryptoOrderService
 }
@@ -39,7 +39,7 @@ type WalletDepositAccountCryptoService struct {
 // client's options (if there is one), and before any request-specific options.
 func NewWalletDepositAccountCryptoService(opts ...option.RequestOption) (r WalletDepositAccountCryptoService) {
 	r = WalletDepositAccountCryptoService{}
-	r.Options = opts
+	r.options = opts
 	r.Orders = NewWalletDepositAccountCryptoOrderService(opts...)
 	return
 }
@@ -55,7 +55,7 @@ func (r *WalletDepositAccountCryptoService) New(ctx context.Context, walletID st
 	if !param.IsOmitted(params.PrivyRequestExpiry) {
 		opts = append(opts, option.WithHeader("privy-request-expiry", fmt.Sprintf("%v", params.PrivyRequestExpiry.Value)))
 	}
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if walletID == "" {
 		err = errors.New("missing required wallet_id parameter")
 		return nil, err
@@ -69,7 +69,7 @@ func (r *WalletDepositAccountCryptoService) New(ctx context.Context, walletID st
 // an app secret or a JWT for a wallet signer, plus `privy-app-id`.
 func (r *WalletDepositAccountCryptoService) List(ctx context.Context, walletID string, query WalletDepositAccountCryptoListParams, opts ...option.RequestOption) (res *pagination.Cursor[CryptoDepositAddressRoute], err error) {
 	var raw *http.Response
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	opts = append([]option.RequestOption{option.WithResponseInto(&raw)}, opts...)
 	if walletID == "" {
 		err = errors.New("missing required wallet_id parameter")
@@ -97,7 +97,7 @@ func (r *WalletDepositAccountCryptoService) ListAutoPaging(ctx context.Context, 
 // Returns the tokens and chains a user can send from when creating a crypto
 // deposit account.
 func (r *WalletDepositAccountCryptoService) GetConfig(ctx context.Context, opts ...option.RequestOption) (res *CryptoDepositAccountConfigResponse, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	path := "v1/deposit_accounts/crypto/config"
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodGet, path, nil, &res, opts...)
 	return res, err
@@ -108,7 +108,7 @@ func (r *WalletDepositAccountCryptoService) GetConfig(ctx context.Context, opts 
 // order. The path wallet is the destination (same as create). Accepts an app
 // secret or a user / wallet-signer JWT (`privy-app-id`).
 func (r *WalletDepositAccountCryptoService) GetNextOrder(ctx context.Context, walletID string, query WalletDepositAccountCryptoGetNextOrderParams, opts ...option.RequestOption) (res *GetCryptoDepositAccountNextOrderResponse, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if walletID == "" {
 		err = errors.New("missing required wallet_id parameter")
 		return nil, err
@@ -121,7 +121,7 @@ func (r *WalletDepositAccountCryptoService) GetNextOrder(ctx context.Context, wa
 // Returns an indicative route quote without creating a wallet. Amounts use token
 // standard units. Accepts an app secret or user token.
 func (r *WalletDepositAccountCryptoService) Quote(ctx context.Context, body WalletDepositAccountCryptoQuoteParams, opts ...option.RequestOption) (res *DepositAccountCryptoQuoteResponse, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	path := "v1/deposit_accounts/crypto/quote"
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, body, &res, opts...)
 	return res, err
@@ -131,7 +131,7 @@ func (r *WalletDepositAccountCryptoService) Quote(ctx context.Context, body Wall
 // address. Results are limited to supported EVM and Solana source chains and can
 // include unverified tokens.
 func (r *WalletDepositAccountCryptoService) SearchConfig(ctx context.Context, query WalletDepositAccountCryptoSearchConfigParams, opts ...option.RequestOption) (res *CryptoDepositAccountConfigSearchResponse, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	path := "v1/deposit_accounts/crypto/config/search"
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodGet, path, query, &res, opts...)
 	return res, err

@@ -29,7 +29,7 @@ import (
 // automatically. You should not instantiate this service directly, and instead use
 // the [NewWalletService] method instead.
 type WalletService struct {
-	Options []option.RequestOption
+	options []option.RequestOption
 	// Operations related to wallet actions
 	Actions WalletActionService
 	// Operations related to wallets
@@ -48,7 +48,7 @@ type WalletService struct {
 // is one), and before any request-specific options.
 func NewWalletService(opts ...option.RequestOption) (r WalletService) {
 	r = WalletService{}
-	r.Options = opts
+	r.options = opts
 	r.Actions = NewWalletActionService(opts...)
 	r.Balance = NewWalletBalanceService(opts...)
 	r.DepositAccounts = NewWalletDepositAccountService(opts...)
@@ -64,7 +64,7 @@ func (r *WalletService) New(ctx context.Context, params WalletNewParams, opts ..
 	if !param.IsOmitted(params.PrivyIdempotencyKey) {
 		opts = append(opts, option.WithHeader("privy-idempotency-key", fmt.Sprintf("%v", params.PrivyIdempotencyKey.Value)))
 	}
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	path := "v1/wallets"
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, params, &res, opts...)
 	return res, err
@@ -78,7 +78,7 @@ func (r *WalletService) Update(ctx context.Context, walletID string, params Wall
 	if !param.IsOmitted(params.PrivyRequestExpiry) {
 		opts = append(opts, option.WithHeader("privy-request-expiry", fmt.Sprintf("%v", params.PrivyRequestExpiry.Value)))
 	}
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if walletID == "" {
 		err = errors.New("missing required wallet_id parameter")
 		return nil, err
@@ -91,7 +91,7 @@ func (r *WalletService) Update(ctx context.Context, walletID string, params Wall
 // Get all wallets in your app.
 func (r *WalletService) List(ctx context.Context, query WalletListParams, opts ...option.RequestOption) (res *pagination.Cursor[Wallet], err error) {
 	var raw *http.Response
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	opts = append([]option.RequestOption{option.WithResponseInto(&raw)}, opts...)
 	path := "v1/wallets"
 	cfg, err := requestconfig.NewRequestConfig(ctx, http.MethodGet, path, query, &res, opts...)
@@ -113,7 +113,7 @@ func (r *WalletService) ListAutoPaging(ctx context.Context, query WalletListPara
 
 // Initialize a wallet import. Complete by submitting the import.
 func (r *WalletService) InitImport(ctx context.Context, body WalletInitImportParams, opts ...option.RequestOption) (res *WalletInitImportResponse, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	path := "v1/wallets/import/init"
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, body, &res, opts...)
 	return res, err
@@ -121,7 +121,7 @@ func (r *WalletService) InitImport(ctx context.Context, body WalletInitImportPar
 
 // Submit a wallet import request.
 func (r *WalletService) SubmitImport(ctx context.Context, body WalletSubmitImportParams, opts ...option.RequestOption) (res *Wallet, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	path := "v1/wallets/import/submit"
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, body, &res, opts...)
 	return res, err
@@ -131,7 +131,7 @@ func (r *WalletService) SubmitImport(ctx context.Context, body WalletSubmitImpor
 // operations. Archived wallets are hidden from list endpoints by default. Returns
 // 404 if the wallet does not exist or is already archived.
 func (r *WalletService) Archive(ctx context.Context, walletID string, opts ...option.RequestOption) (res *Wallet, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if walletID == "" {
 		err = errors.New("missing required wallet_id parameter")
 		return nil, err
@@ -143,7 +143,7 @@ func (r *WalletService) Archive(ctx context.Context, walletID string, opts ...op
 
 // Assign a user or organization to a wallet.
 func (r *WalletService) AssignEntity(ctx context.Context, walletID string, body WalletAssignEntityParams, opts ...option.RequestOption) (res *WalletEntityAssignmentResponse, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if walletID == "" {
 		err = errors.New("missing required wallet_id parameter")
 		return nil, err
@@ -161,7 +161,7 @@ func (r *WalletService) AttachAutomations(ctx context.Context, walletID string, 
 	if !param.IsOmitted(params.PrivyRequestExpiry) {
 		opts = append(opts, option.WithHeader("privy-request-expiry", fmt.Sprintf("%v", params.PrivyRequestExpiry.Value)))
 	}
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if walletID == "" {
 		err = errors.New("missing required wallet_id parameter")
 		return nil, err
@@ -177,7 +177,7 @@ func (r *WalletService) AuthenticateWithJwt(ctx context.Context, params WalletAu
 	if !param.IsOmitted(params.MfaToken) {
 		opts = append(opts, option.WithHeader("privy-mfa-token", fmt.Sprintf("%v", params.MfaToken.Value)))
 	}
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	path := "v1/wallets/authenticate"
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, params, &res, opts...)
 	return res, err
@@ -187,7 +187,7 @@ func (r *WalletService) AuthenticateWithJwt(ctx context.Context, params WalletAu
 // independent; failures for one wallet do not affect others. Maximum batch size is
 // 100 wallets.
 func (r *WalletService) NewBatch(ctx context.Context, body WalletNewBatchParams, opts ...option.RequestOption) (res *WalletBatchCreateResponse, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	path := "v1/wallets/batch"
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, body, &res, opts...)
 	return res, err
@@ -199,7 +199,7 @@ func (r *WalletService) NewBatch(ctx context.Context, body WalletNewBatchParams,
 //
 // Deprecated: deprecated
 func (r *WalletService) NewWalletsWithRecovery(ctx context.Context, body WalletNewWalletsWithRecoveryParams, opts ...option.RequestOption) (res *WalletCreateWalletsWithRecoveryResponse, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	path := "v1/wallets_with_recovery"
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, body, &res, opts...)
 	return res, err
@@ -213,7 +213,7 @@ func (r *WalletService) DetachAutomations(ctx context.Context, walletID string, 
 	if !param.IsOmitted(params.PrivyRequestExpiry) {
 		opts = append(opts, option.WithHeader("privy-request-expiry", fmt.Sprintf("%v", params.PrivyRequestExpiry.Value)))
 	}
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if walletID == "" {
 		err = errors.New("missing required wallet_id parameter")
 		return nil, err
@@ -231,7 +231,7 @@ func (r *WalletService) Export(ctx context.Context, walletID string, params Wall
 	if !param.IsOmitted(params.PrivyRequestExpiry) {
 		opts = append(opts, option.WithHeader("privy-request-expiry", fmt.Sprintf("%v", params.PrivyRequestExpiry.Value)))
 	}
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if walletID == "" {
 		err = errors.New("missing required wallet_id parameter")
 		return nil, err
@@ -243,7 +243,7 @@ func (r *WalletService) Export(ctx context.Context, walletID string, params Wall
 
 // Get a wallet by wallet ID.
 func (r *WalletService) Get(ctx context.Context, walletID string, query WalletGetParams, opts ...option.RequestOption) (res *Wallet, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if walletID == "" {
 		err = errors.New("missing required wallet_id parameter")
 		return nil, err
@@ -255,7 +255,7 @@ func (r *WalletService) Get(ctx context.Context, walletID string, query WalletGe
 
 // Look up a wallet by its blockchain address. Returns the wallet object if found.
 func (r *WalletService) GetWalletByAddress(ctx context.Context, body WalletGetWalletByAddressParams, opts ...option.RequestOption) (res *Wallet, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	path := "v1/wallets/address"
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, body, &res, opts...)
 	return res, err
@@ -272,7 +272,7 @@ func (r *WalletService) RawSign(ctx context.Context, walletID string, params Wal
 	if !param.IsOmitted(params.PrivyRequestExpiry) {
 		opts = append(opts, option.WithHeader("privy-request-expiry", fmt.Sprintf("%v", params.PrivyRequestExpiry.Value)))
 	}
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if walletID == "" {
 		err = errors.New("missing required wallet_id parameter")
 		return nil, err
@@ -293,7 +293,7 @@ func (r *WalletService) Rpc(ctx context.Context, walletID string, params WalletR
 	if !param.IsOmitted(params.PrivyRequestExpiry) {
 		opts = append(opts, option.WithHeader("privy-request-expiry", fmt.Sprintf("%v", params.PrivyRequestExpiry.Value)))
 	}
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if walletID == "" {
 		err = errors.New("missing required wallet_id parameter")
 		return nil, err
@@ -314,7 +314,7 @@ func (r *WalletService) Transfer(ctx context.Context, walletID string, params Wa
 	if !param.IsOmitted(params.PrivyRequestExpiry) {
 		opts = append(opts, option.WithHeader("privy-request-expiry", fmt.Sprintf("%v", params.PrivyRequestExpiry.Value)))
 	}
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if walletID == "" {
 		err = errors.New("missing required wallet_id parameter")
 		return nil, err

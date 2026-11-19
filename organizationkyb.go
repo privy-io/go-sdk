@@ -25,7 +25,7 @@ import (
 // automatically. You should not instantiate this service directly, and instead use
 // the [NewOrganizationKYBService] method instead.
 type OrganizationKYBService struct {
-	Options []option.RequestOption
+	options []option.RequestOption
 }
 
 // NewOrganizationKYBService generates a new service that applies the given options
@@ -33,13 +33,13 @@ type OrganizationKYBService struct {
 // there is one), and before any request-specific options.
 func NewOrganizationKYBService(opts ...option.RequestOption) (r OrganizationKYBService) {
 	r = OrganizationKYBService{}
-	r.Options = opts
+	r.options = opts
 	return
 }
 
 // Returns KYB status for all providers the organization has initiated KYB with.
 func (r *OrganizationKYBService) List(ctx context.Context, organizationID string, opts ...option.RequestOption) (res *KYBStatusListResponse, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if organizationID == "" {
 		err = errors.New("missing required organization_id parameter")
 		return nil, err
@@ -52,7 +52,7 @@ func (r *OrganizationKYBService) List(ctx context.Context, organizationID string
 // Generates a hosted KYB link for the organization and returns the current KYB
 // status snapshot.
 func (r *OrganizationKYBService) InitiateLinks(ctx context.Context, organizationID string, body OrganizationKYBInitiateLinksParams, opts ...option.RequestOption) (res *KYBStatusResponse, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if organizationID == "" {
 		err = errors.New("missing required organization_id parameter")
 		return nil, err
@@ -64,7 +64,7 @@ func (r *OrganizationKYBService) InitiateLinks(ctx context.Context, organization
 
 // Generates a Bridge terms-of-service acceptance link for the organization.
 func (r *OrganizationKYBService) InitiateTos(ctx context.Context, organizationID string, body OrganizationKYBInitiateTosParams, opts ...option.RequestOption) (res *KyxTosResponse, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if organizationID == "" {
 		err = errors.New("missing required organization_id parameter")
 		return nil, err
@@ -78,7 +78,7 @@ func (r *OrganizationKYBService) InitiateTos(ctx context.Context, organizationID
 // the first call creates the provider customer and later calls update it, so a
 // partial submission can be completed incrementally.
 func (r *OrganizationKYBService) Submit(ctx context.Context, organizationID string, body OrganizationKYBSubmitParams, opts ...option.RequestOption) (res *KYBStatusResponse, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if organizationID == "" {
 		err = errors.New("missing required organization_id parameter")
 		return nil, err

@@ -30,7 +30,7 @@ import (
 // automatically. You should not instantiate this service directly, and instead use
 // the [NewOrganizationService] method instead.
 type OrganizationService struct {
-	Options []option.RequestOption
+	options []option.RequestOption
 	// Operations related to fiat onramping and offramping
 	ExternalFiatAccounts OrganizationExternalFiatAccountService
 	// Operations related to fiat onramping and offramping
@@ -42,7 +42,7 @@ type OrganizationService struct {
 // there is one), and before any request-specific options.
 func NewOrganizationService(opts ...option.RequestOption) (r OrganizationService) {
 	r = OrganizationService{}
-	r.Options = opts
+	r.options = opts
 	r.ExternalFiatAccounts = NewOrganizationExternalFiatAccountService(opts...)
 	r.KYB = NewOrganizationKYBService(opts...)
 	return
@@ -50,7 +50,7 @@ func NewOrganizationService(opts ...option.RequestOption) (r OrganizationService
 
 // Create an organization in an app.
 func (r *OrganizationService) New(ctx context.Context, body OrganizationNewParams, opts ...option.RequestOption) (res *Organization, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	path := "v1/organizations"
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, body, &res, opts...)
 	return res, err
@@ -58,7 +58,7 @@ func (r *OrganizationService) New(ctx context.Context, body OrganizationNewParam
 
 // Update an organization by ID.
 func (r *OrganizationService) Update(ctx context.Context, organizationID string, body OrganizationUpdateParams, opts ...option.RequestOption) (res *Organization, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if organizationID == "" {
 		err = errors.New("missing required organization_id parameter")
 		return nil, err
@@ -71,7 +71,7 @@ func (r *OrganizationService) Update(ctx context.Context, organizationID string,
 // List organizations in an app.
 func (r *OrganizationService) List(ctx context.Context, query OrganizationListParams, opts ...option.RequestOption) (res *pagination.Cursor[Organization], err error) {
 	var raw *http.Response
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	opts = append([]option.RequestOption{option.WithResponseInto(&raw)}, opts...)
 	path := "v1/organizations"
 	cfg, err := requestconfig.NewRequestConfig(ctx, http.MethodGet, path, query, &res, opts...)
@@ -93,7 +93,7 @@ func (r *OrganizationService) ListAutoPaging(ctx context.Context, query Organiza
 
 // Delete an organization by ID.
 func (r *OrganizationService) Delete(ctx context.Context, organizationID string, opts ...option.RequestOption) (err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	opts = append([]option.RequestOption{option.WithHeader("Accept", "*/*")}, opts...)
 	if organizationID == "" {
 		err = errors.New("missing required organization_id parameter")
@@ -106,7 +106,7 @@ func (r *OrganizationService) Delete(ctx context.Context, organizationID string,
 
 // Get an organization by ID.
 func (r *OrganizationService) Get(ctx context.Context, organizationID string, opts ...option.RequestOption) (res *Organization, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if organizationID == "" {
 		err = errors.New("missing required organization_id parameter")
 		return nil, err
@@ -236,8 +236,8 @@ type OrganizationDefaultWalletConfigurationsUpdate struct {
 	// Default policies and additional signers for wallets of one chain type.
 	Solana OrganizationWalletConfiguration `json:"solana,omitzero"`
 	// Default policies and additional signers for wallets of one chain type.
-	Tron        OrganizationWalletConfiguration            `json:"tron,omitzero"`
-	ExtraFields map[string]OrganizationWalletConfiguration `json:"-"`
+	Tron        OrganizationWalletConfiguration             `json:"tron,omitzero"`
+	ExtraFields map[string]*OrganizationWalletConfiguration `json:"-"`
 	paramObj
 }
 

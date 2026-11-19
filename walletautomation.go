@@ -30,7 +30,7 @@ import (
 // automatically. You should not instantiate this service directly, and instead use
 // the [NewWalletAutomationService] method instead.
 type WalletAutomationService struct {
-	Options []option.RequestOption
+	options []option.RequestOption
 }
 
 // NewWalletAutomationService generates a new service that applies the given
@@ -38,13 +38,13 @@ type WalletAutomationService struct {
 // options (if there is one), and before any request-specific options.
 func NewWalletAutomationService(opts ...option.RequestOption) (r WalletAutomationService) {
 	r = WalletAutomationService{}
-	r.Options = opts
+	r.options = opts
 	return
 }
 
 // Create a new wallet automation that triggers actions on deposit events.
 func (r *WalletAutomationService) New(ctx context.Context, body WalletAutomationNewParams, opts ...option.RequestOption) (res *WalletAutomationResponse, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	path := "v1/wallet_automations"
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, body, &res, opts...)
 	return res, err
@@ -52,7 +52,7 @@ func (r *WalletAutomationService) New(ctx context.Context, body WalletAutomation
 
 // Update a wallet automation by ID.
 func (r *WalletAutomationService) Update(ctx context.Context, automationID string, body WalletAutomationUpdateParams, opts ...option.RequestOption) (res *WalletAutomationResponse, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if automationID == "" {
 		err = errors.New("missing required automation_id parameter")
 		return nil, err
@@ -65,7 +65,7 @@ func (r *WalletAutomationService) Update(ctx context.Context, automationID strin
 // List all wallet automations for your app, with optional filtering by wallet.
 func (r *WalletAutomationService) List(ctx context.Context, query WalletAutomationListParams, opts ...option.RequestOption) (res *pagination.Cursor[WalletAutomationResponse], err error) {
 	var raw *http.Response
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	opts = append([]option.RequestOption{option.WithResponseInto(&raw)}, opts...)
 	path := "v1/wallet_automations"
 	cfg, err := requestconfig.NewRequestConfig(ctx, http.MethodGet, path, query, &res, opts...)
@@ -87,7 +87,7 @@ func (r *WalletAutomationService) ListAutoPaging(ctx context.Context, query Wall
 
 // Delete a wallet automation by ID.
 func (r *WalletAutomationService) Delete(ctx context.Context, automationID string, opts ...option.RequestOption) (res *WalletAutomationSuccessResponse, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if automationID == "" {
 		err = errors.New("missing required automation_id parameter")
 		return nil, err
@@ -99,7 +99,7 @@ func (r *WalletAutomationService) Delete(ctx context.Context, automationID strin
 
 // Get a wallet automation by ID.
 func (r *WalletAutomationService) Get(ctx context.Context, automationID string, opts ...option.RequestOption) (res *WalletAutomationResponse, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if automationID == "" {
 		err = errors.New("missing required automation_id parameter")
 		return nil, err
@@ -112,7 +112,7 @@ func (r *WalletAutomationService) Get(ctx context.Context, automationID string, 
 // List all wallet automation execution records, with optional filtering by wallet.
 func (r *WalletAutomationService) ListExecutions(ctx context.Context, query WalletAutomationListExecutionsParams, opts ...option.RequestOption) (res *pagination.Cursor[WalletAutomationExecutionResponse], err error) {
 	var raw *http.Response
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	opts = append([]option.RequestOption{option.WithResponseInto(&raw)}, opts...)
 	path := "v1/wallet_automations/executions"
 	cfg, err := requestconfig.NewRequestConfig(ctx, http.MethodGet, path, query, &res, opts...)
@@ -137,7 +137,7 @@ func (r *WalletAutomationService) ListExecutionsAutoPaging(ctx context.Context, 
 // is found. Use this to recover a deposit whose automation trigger was missed or
 // failed.
 func (r *WalletAutomationService) Reindex(ctx context.Context, body WalletAutomationReindexParams, opts ...option.RequestOption) (res *WalletAutomationReindexResponse, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	path := "v1/wallet_automations/reindex"
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, body, &res, opts...)
 	return res, err

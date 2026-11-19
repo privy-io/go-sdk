@@ -13,7 +13,7 @@ import (
 // automatically. You should not instantiate this service directly, and instead use
 // the [NewUserMfaTotpService] method instead.
 type UserMfaTotpService struct {
-	Options []option.RequestOption
+	options []option.RequestOption
 	// Operations related to user MFA
 	Enrollment UserMfaTotpEnrollmentService
 	// Operations related to user MFA
@@ -25,7 +25,7 @@ type UserMfaTotpService struct {
 // there is one), and before any request-specific options.
 func NewUserMfaTotpService(opts ...option.RequestOption) (r UserMfaTotpService) {
 	r = UserMfaTotpService{}
-	r.Options = opts
+	r.options = opts
 	r.Enrollment = NewUserMfaTotpEnrollmentService(opts...)
 	r.Verification = NewUserMfaTotpVerificationService(opts...)
 	return

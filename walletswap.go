@@ -26,7 +26,7 @@ import (
 // automatically. You should not instantiate this service directly, and instead use
 // the [NewWalletSwapService] method instead.
 type WalletSwapService struct {
-	Options []option.RequestOption
+	options []option.RequestOption
 }
 
 // NewWalletSwapService generates a new service that applies the given options to
@@ -34,7 +34,7 @@ type WalletSwapService struct {
 // there is one), and before any request-specific options.
 func NewWalletSwapService(opts ...option.RequestOption) (r WalletSwapService) {
 	r = WalletSwapService{}
-	r.Options = opts
+	r.options = opts
 	return
 }
 
@@ -49,7 +49,7 @@ func (r *WalletSwapService) Execute(ctx context.Context, walletID string, params
 	if !param.IsOmitted(params.PrivyRequestExpiry) {
 		opts = append(opts, option.WithHeader("privy-request-expiry", fmt.Sprintf("%v", params.PrivyRequestExpiry.Value)))
 	}
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if walletID == "" {
 		err = errors.New("missing required wallet_id parameter")
 		return nil, err
@@ -67,7 +67,7 @@ func (r *WalletSwapService) Quote(ctx context.Context, walletID string, params W
 	if !param.IsOmitted(params.PrivyRequestExpiry) {
 		opts = append(opts, option.WithHeader("privy-request-expiry", fmt.Sprintf("%v", params.PrivyRequestExpiry.Value)))
 	}
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if walletID == "" {
 		err = errors.New("missing required wallet_id parameter")
 		return nil, err

@@ -26,7 +26,7 @@ import (
 // automatically. You should not instantiate this service directly, and instead use
 // the [NewUserMfaTotpVerificationService] method instead.
 type UserMfaTotpVerificationService struct {
-	Options []option.RequestOption
+	options []option.RequestOption
 }
 
 // NewUserMfaTotpVerificationService generates a new service that applies the given
@@ -34,7 +34,7 @@ type UserMfaTotpVerificationService struct {
 // options (if there is one), and before any request-specific options.
 func NewUserMfaTotpVerificationService(opts ...option.RequestOption) (r UserMfaTotpVerificationService) {
 	r = UserMfaTotpVerificationService{}
-	r.Options = opts
+	r.options = opts
 	return
 }
 
@@ -43,7 +43,7 @@ func (r *UserMfaTotpVerificationService) Verify(ctx context.Context, userID stri
 	if !param.IsOmitted(params.UserJwt) {
 		opts = append(opts, option.WithHeader("privy-user-token", fmt.Sprintf("%v", params.UserJwt)))
 	}
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if userID == "" {
 		err = errors.New("missing required user_id parameter")
 		return nil, err

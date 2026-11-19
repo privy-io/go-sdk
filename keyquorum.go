@@ -30,7 +30,7 @@ import (
 // automatically. You should not instantiate this service directly, and instead use
 // the [NewKeyQuorumService] method instead.
 type KeyQuorumService struct {
-	Options []option.RequestOption
+	options []option.RequestOption
 }
 
 // NewKeyQuorumService generates a new service that applies the given options to
@@ -38,13 +38,13 @@ type KeyQuorumService struct {
 // there is one), and before any request-specific options.
 func NewKeyQuorumService(opts ...option.RequestOption) (r KeyQuorumService) {
 	r = KeyQuorumService{}
-	r.Options = opts
+	r.options = opts
 	return
 }
 
 // Create a new key quorum.
 func (r *KeyQuorumService) New(ctx context.Context, body KeyQuorumNewParams, opts ...option.RequestOption) (res *KeyQuorum, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	path := "v1/key_quorums"
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, body, &res, opts...)
 	return res, err
@@ -58,7 +58,7 @@ func (r *KeyQuorumService) Update(ctx context.Context, keyQuorumID KeyQuorumID, 
 	if !param.IsOmitted(params.PrivyRequestExpiry) {
 		opts = append(opts, option.WithHeader("privy-request-expiry", fmt.Sprintf("%v", params.PrivyRequestExpiry.Value)))
 	}
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if keyQuorumID == "" {
 		err = errors.New("missing required key_quorum_id parameter")
 		return nil, err
@@ -71,7 +71,7 @@ func (r *KeyQuorumService) Update(ctx context.Context, keyQuorumID KeyQuorumID, 
 // List key quorums in an app.
 func (r *KeyQuorumService) List(ctx context.Context, query KeyQuorumListParams, opts ...option.RequestOption) (res *pagination.Cursor[KeyQuorum], err error) {
 	var raw *http.Response
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	opts = append([]option.RequestOption{option.WithResponseInto(&raw)}, opts...)
 	path := "v1/key_quorums"
 	cfg, err := requestconfig.NewRequestConfig(ctx, http.MethodGet, path, query, &res, opts...)
@@ -99,7 +99,7 @@ func (r *KeyQuorumService) Delete(ctx context.Context, keyQuorumID KeyQuorumID, 
 	if !param.IsOmitted(body.PrivyRequestExpiry) {
 		opts = append(opts, option.WithHeader("privy-request-expiry", fmt.Sprintf("%v", body.PrivyRequestExpiry.Value)))
 	}
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if keyQuorumID == "" {
 		err = errors.New("missing required key_quorum_id parameter")
 		return nil, err
@@ -111,7 +111,7 @@ func (r *KeyQuorumService) Delete(ctx context.Context, keyQuorumID KeyQuorumID, 
 
 // Get a key quorum by ID.
 func (r *KeyQuorumService) Get(ctx context.Context, keyQuorumID KeyQuorumID, opts ...option.RequestOption) (res *KeyQuorum, err error) {
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if keyQuorumID == "" {
 		err = errors.New("missing required key_quorum_id parameter")
 		return nil, err

@@ -26,7 +26,7 @@ import (
 // automatically. You should not instantiate this service directly, and instead use
 // the [NewUserMfaSMSEnrollmentService] method instead.
 type UserMfaSMSEnrollmentService struct {
-	Options []option.RequestOption
+	options []option.RequestOption
 }
 
 // NewUserMfaSMSEnrollmentService generates a new service that applies the given
@@ -34,7 +34,7 @@ type UserMfaSMSEnrollmentService struct {
 // options (if there is one), and before any request-specific options.
 func NewUserMfaSMSEnrollmentService(opts ...option.RequestOption) (r UserMfaSMSEnrollmentService) {
 	r = UserMfaSMSEnrollmentService{}
-	r.Options = opts
+	r.options = opts
 	return
 }
 
@@ -46,7 +46,7 @@ func (r *UserMfaSMSEnrollmentService) Init(ctx context.Context, userID string, p
 	if !param.IsOmitted(params.MfaToken) {
 		opts = append(opts, option.WithHeader("privy-mfa-token", fmt.Sprintf("%v", params.MfaToken.Value)))
 	}
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if userID == "" {
 		err = errors.New("missing required user_id parameter")
 		return nil, err
@@ -61,7 +61,7 @@ func (r *UserMfaSMSEnrollmentService) Verify(ctx context.Context, userID string,
 	if !param.IsOmitted(params.UserJwt) {
 		opts = append(opts, option.WithHeader("privy-user-token", fmt.Sprintf("%v", params.UserJwt)))
 	}
-	opts = slices.Concat(r.Options, opts)
+	opts = slices.Concat(r.options, opts)
 	if userID == "" {
 		err = errors.New("missing required user_id parameter")
 		return nil, err
