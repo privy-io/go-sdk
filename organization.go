@@ -318,8 +318,10 @@ func (r *OrganizationWalletConfiguration) UnmarshalJSON(data []byte) error {
 
 // Response returned when listing organizations for an app.
 type OrganizationsListResponse struct {
-	Data       []Organization `json:"data" api:"required"`
-	NextCursor string         `json:"next_cursor" api:"required"`
+	// Items in this page.
+	Data []Organization `json:"data" api:"required"`
+	// Cursor for the next page. Null when there are no further pages.
+	NextCursor string `json:"next_cursor" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Data        respjson.Field

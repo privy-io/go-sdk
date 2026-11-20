@@ -1160,7 +1160,7 @@ const (
 
 // Paginated list of policies in an app.
 type PoliciesResponse struct {
-	// Policies in this page.
+	// Items in this page.
 	Data []PolicyListItem `json:"data" api:"required"`
 	// Cursor for the next page. Null when there are no further pages.
 	NextCursor string `json:"next_cursor" api:"required"`

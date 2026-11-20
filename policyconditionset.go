@@ -63,7 +63,7 @@ func (r *PolicyConditionSetService) ListAutoPaging(ctx context.Context, query Po
 
 // Paginated list of condition sets in an app.
 type ConditionSetsResponse struct {
-	// Condition sets in this page.
+	// Items in this page.
 	Data []ConditionSet `json:"data" api:"required"`
 	// Cursor for the next page. Null when there are no further pages.
 	NextCursor string `json:"next_cursor" api:"required"`

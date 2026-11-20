@@ -3808,8 +3808,10 @@ type Hex = string
 
 // A page of active crypto deposit accounts for a destination wallet.
 type ListCryptoDepositAccountsResponse struct {
-	Data       []CryptoDepositAddressRoute `json:"data" api:"required"`
-	NextCursor string                      `json:"next_cursor" api:"required"`
+	// Items in this page.
+	Data []CryptoDepositAddressRoute `json:"data" api:"required"`
+	// Cursor for the next page. Null when there are no further pages.
+	NextCursor string `json:"next_cursor" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Data        respjson.Field

@@ -928,8 +928,10 @@ func (r *UpdateAutomationRequestBody) UnmarshalJSON(data []byte) error {
 
 // Paginated list of wallet automation executions.
 type WalletAutomationExecutionListResponse struct {
-	Data       []WalletAutomationExecutionResponse `json:"data" api:"required"`
-	NextCursor string                              `json:"next_cursor" api:"required"`
+	// Items in this page.
+	Data []WalletAutomationExecutionResponse `json:"data" api:"required"`
+	// Cursor for the next page. Null when there are no further pages.
+	NextCursor string `json:"next_cursor" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Data        respjson.Field
@@ -1006,8 +1008,10 @@ const (
 
 // Paginated list of wallet automations.
 type WalletAutomationListResponse struct {
-	Data       []WalletAutomationResponse `json:"data" api:"required"`
-	NextCursor string                     `json:"next_cursor" api:"required"`
+	// Items in this page.
+	Data []WalletAutomationResponse `json:"data" api:"required"`
+	// Cursor for the next page. Null when there are no further pages.
+	NextCursor string `json:"next_cursor" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Data        respjson.Field

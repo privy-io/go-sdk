@@ -271,7 +271,7 @@ func (r *KeyQuorumUpdateRequestBody) UnmarshalJSON(data []byte) error {
 
 // Paginated list of key quorums in an app.
 type KeyQuorumsResponse struct {
-	// Key quorums in this page.
+	// Items in this page.
 	Data []KeyQuorum `json:"data" api:"required"`
 	// Cursor for the next page. Null when there are no further pages.
 	NextCursor string `json:"next_cursor" api:"required"`

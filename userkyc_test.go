@@ -129,9 +129,14 @@ func TestUserKYCSubmitWithOptionalParams(t *testing.T) {
 		privyclient.UserKYCSubmitParams{
 			KYCSubmitRequestBody: privyclient.KYCSubmitRequestBody{
 				Data: privyclient.KYCSubmitData{
-					DateOfBirth: privyclient.String("7321-69-10"),
-					Email:       privyclient.String("dev@stainless.com"),
-					FirstName:   privyclient.String("x"),
+					AccountPurpose:             privyclient.String("x"),
+					AccountPurposeOther:        privyclient.String("x"),
+					ActingAsIntermediary:       privyclient.Bool(true),
+					DateOfBirth:                privyclient.String("7321-69-10"),
+					Email:                      privyclient.String("dev@stainless.com"),
+					EmploymentStatus:           privyclient.String("x"),
+					ExpectedMonthlyPaymentsUsd: privyclient.String("x"),
+					FirstName:                  privyclient.String("x"),
 					IdentifyingInformation: []privyclient.VerificationDocument{{
 						IssuingCountry: "xxx",
 						Type:           "type",
@@ -147,6 +152,7 @@ func TestUserKYCSubmitWithOptionalParams(t *testing.T) {
 					},
 					LastName:                    privyclient.String("x"),
 					MiddleName:                  privyclient.String("x"),
+					MostRecentOccupation:        privyclient.String("x"),
 					Nationalities:               []string{"xxx"},
 					NonresidentAlienAttestation: privyclient.Bool(true),
 					OfacScreen: privyclient.KyxScreen{
@@ -162,6 +168,7 @@ func TestUserKYCSubmitWithOptionalParams(t *testing.T) {
 						StreetLine2: privyclient.String("x"),
 						Subdivision: privyclient.String("x"),
 					},
+					SourceOfFunds:            privyclient.String("x"),
 					StripeLinkSharedDataID:   privyclient.String("lsd_J!Q0Ok0bzJb7"),
 					TransliteratedFirstName:  privyclient.String("x"),
 					TransliteratedLastName:   privyclient.String("x"),

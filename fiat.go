@@ -1368,21 +1368,41 @@ func (r *KYCStatusResponse) UnmarshalJSON(data []byte) error {
 
 // KYC verification data for headless submission.
 type KYCSubmitData struct {
+	// Primary purpose of the individual's account, as one of the provider's
+	// [accepted values](https://apidocs.bridge.xyz/platform/customers/customers/api).
+	AccountPurpose param.Opt[string] `json:"account_purpose,omitzero"`
+	// Free-text account purpose, required by the provider when `account_purpose` is
+	// `other`.
+	AccountPurposeOther param.Opt[string] `json:"account_purpose_other,omitzero"`
+	// Whether the individual is acting as an intermediary for a third party.
+	ActingAsIntermediary param.Opt[bool] `json:"acting_as_intermediary,omitzero"`
 	// Date of birth in YYYY-MM-DD format.
 	DateOfBirth param.Opt[string] `json:"date_of_birth,omitzero"`
 	// Email address.
 	Email param.Opt[string] `json:"email,omitzero" format:"email"`
+	// The individual's employment status, as one of the provider's
+	// [accepted values](https://apidocs.bridge.xyz/platform/customers/customers/api).
+	EmploymentStatus param.Opt[string] `json:"employment_status,omitzero"`
+	// The individual's expected monthly payments, as one of the provider's
+	// [USD buckets](https://apidocs.bridge.xyz/platform/customers/customers/api).
+	ExpectedMonthlyPaymentsUsd param.Opt[string] `json:"expected_monthly_payments_usd,omitzero"`
 	// Legal first name.
 	FirstName param.Opt[string] `json:"first_name,omitzero"`
 	// Legal last name.
 	LastName param.Opt[string] `json:"last_name,omitzero"`
 	// Legal middle name.
 	MiddleName param.Opt[string] `json:"middle_name,omitzero"`
+	// The individual's most recent occupation, as an ISCO code, passed through to the
+	// provider.
+	MostRecentOccupation param.Opt[string] `json:"most_recent_occupation,omitzero"`
 	// Attests the user is a nonresident alien to satisfy identification without a US
 	// tax ID (must be enabled for you).
 	NonresidentAlienAttestation param.Opt[bool] `json:"nonresident_alien_attestation,omitzero"`
 	// Phone number in E.164 format.
 	Phone param.Opt[string] `json:"phone,omitzero"`
+	// Primary source of the individual's funds, as one of the provider's
+	// [accepted values](https://apidocs.bridge.xyz/platform/customers/customers/api).
+	SourceOfFunds param.Opt[string] `json:"source_of_funds,omitzero"`
 	// Stripe Link shared data ID that supplies name, date of birth, address, and US
 	// SSN (omit those fields); retrieval errors surface in endorsements[].issues.
 	StripeLinkSharedDataID param.Opt[string] `json:"stripe_link_shared_data_id,omitzero"`
