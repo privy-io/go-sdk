@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.19.0](https://github.com/privy-io/go-sdk-private/compare/v0.18.0...v0.19.0) (2026-11-20)
+
+
+### Features
+
+* **api:** api update ([7ce1cec](https://github.com/privy-io/go-sdk-private/commit/7ce1cec25094f4ad9be2d38f382fa7320b79a282))
+* **api:** api update ([755c0f3](https://github.com/privy-io/go-sdk-private/commit/755c0f3ced96dcf54abee4ee834949d4a23a8665))
+* **api:** api update ([07ece10](https://github.com/privy-io/go-sdk-private/commit/07ece1087a83a2c8cc233e2d36cb1bfd5a36a97c))
+* **api:** api update ([a98fce1](https://github.com/privy-io/go-sdk-private/commit/a98fce119236c1b8ec4973b4fcbaf3696d68ee85))
+
 ## [0.18.0](https://github.com/privy-io/go-sdk-private/compare/v0.17.0...v0.18.0) (2026-11-16)
 
 
