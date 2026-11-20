@@ -1491,6 +1491,24 @@ type TmmfDepositActionResponse struct {
 	ID string `json:"id" api:"required"`
 	// ISO 8601 timestamp of when the wallet action was created.
 	CreatedAt time.Time `json:"created_at" api:"required" format:"date-time"`
+	// When the provider expects the order to settle, as an ISO 8601 date-time (e.g.
+	// `2026-11-05T21:00:00Z`), or null until it reports one.
+	ExpectedSettlementDate string `json:"expected_settlement_date" api:"required"`
+	// The provider's fees for a tMMF order, in the currency it settles in: the deposit
+	// asset for a deposit, the withdraw asset for a withdrawal.
+	Fee TmmfOrderFee `json:"fee" api:"required"`
+	// NAV per share in USD the provider reports for the order, as a decimal string
+	// (e.g. `1.0005`), or null until it reports one.
+	NavUsd string `json:"nav_usd" api:"required"`
+	// How a tMMF order fills: `secondary` from the provider pool in minutes, or
+	// `primary` at the next NAV strike.
+	//
+	// Any of "primary", "secondary".
+	OrderType TmmfOrderType `json:"order_type" api:"required"`
+	// An amount of fund shares a tMMF order sends or receives.
+	Received WisdomTreeSettlementFundAmount `json:"received" api:"required"`
+	// An amount of the currency a tMMF deposit sends.
+	Requested WisdomTreeSettlementDepositAssetAmount `json:"requested" api:"required"`
 	// Status of a wallet action.
 	//
 	// Any of "pending", "succeeded", "rejected", "failed".
@@ -1507,16 +1525,22 @@ type TmmfDepositActionResponse struct {
 	Steps []WalletActionStepUnion `json:"steps"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		ID            respjson.Field
-		CreatedAt     respjson.Field
-		Status        respjson.Field
-		Type          respjson.Field
-		WalletID      respjson.Field
-		FailureReason respjson.Field
-		ReferenceID   respjson.Field
-		Steps         respjson.Field
-		ExtraFields   map[string]respjson.Field
-		raw           string
+		ID                     respjson.Field
+		CreatedAt              respjson.Field
+		ExpectedSettlementDate respjson.Field
+		Fee                    respjson.Field
+		NavUsd                 respjson.Field
+		OrderType              respjson.Field
+		Received               respjson.Field
+		Requested              respjson.Field
+		Status                 respjson.Field
+		Type                   respjson.Field
+		WalletID               respjson.Field
+		FailureReason          respjson.Field
+		ReferenceID            respjson.Field
+		Steps                  respjson.Field
+		ExtraFields            map[string]respjson.Field
+		raw                    string
 	} `json:"-"`
 }
 
@@ -1574,8 +1598,20 @@ type TmmfFund = string
 //
 // Use the methods beginning with 'As' to cast the union to one of its variants.
 type TmmfOrderActionResponseUnion struct {
-	ID        string    `json:"id"`
-	CreatedAt time.Time `json:"created_at"`
+	ID                     string    `json:"id"`
+	CreatedAt              time.Time `json:"created_at"`
+	ExpectedSettlementDate string    `json:"expected_settlement_date"`
+	// This field is from variant [TmmfDepositActionResponse].
+	Fee    TmmfOrderFee `json:"fee"`
+	NavUsd string       `json:"nav_usd"`
+	// This field is from variant [TmmfDepositActionResponse].
+	OrderType TmmfOrderType `json:"order_type"`
+	// This field is a union of [WisdomTreeSettlementFundAmount],
+	// [WisdomTreeSettlementWithdrawAssetAmount]
+	Received TmmfOrderActionResponseUnionReceived `json:"received"`
+	// This field is a union of [WisdomTreeSettlementDepositAssetAmount],
+	// [WisdomTreeSettlementFundAmount]
+	Requested TmmfOrderActionResponseUnionRequested `json:"requested"`
 	// This field is from variant [TmmfDepositActionResponse].
 	Status WalletActionStatus `json:"status"`
 	// Any of "tmmf_deposit", "tmmf_withdraw".
@@ -1586,15 +1622,21 @@ type TmmfOrderActionResponseUnion struct {
 	ReferenceID   string                  `json:"reference_id"`
 	Steps         []WalletActionStepUnion `json:"steps"`
 	JSON          struct {
-		ID            respjson.Field
-		CreatedAt     respjson.Field
-		Status        respjson.Field
-		Type          respjson.Field
-		WalletID      respjson.Field
-		FailureReason respjson.Field
-		ReferenceID   respjson.Field
-		Steps         respjson.Field
-		raw           string
+		ID                     respjson.Field
+		CreatedAt              respjson.Field
+		ExpectedSettlementDate respjson.Field
+		Fee                    respjson.Field
+		NavUsd                 respjson.Field
+		OrderType              respjson.Field
+		Received               respjson.Field
+		Requested              respjson.Field
+		Status                 respjson.Field
+		Type                   respjson.Field
+		WalletID               respjson.Field
+		FailureReason          respjson.Field
+		ReferenceID            respjson.Field
+		Steps                  respjson.Field
+		raw                    string
 	} `json:"-"`
 }
 
@@ -1640,6 +1682,75 @@ func (u TmmfOrderActionResponseUnion) AsTmmfWithdraw() (v TmmfWithdrawActionResp
 func (u TmmfOrderActionResponseUnion) RawJSON() string { return u.JSON.raw }
 
 func (r *TmmfOrderActionResponseUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// TmmfOrderActionResponseUnionReceived is an implicit subunion of
+// [TmmfOrderActionResponseUnion]. TmmfOrderActionResponseUnionReceived provides
+// convenient access to the sub-properties of the union.
+//
+// For type safety it is recommended to directly use a variant of the
+// [TmmfOrderActionResponseUnion].
+type TmmfOrderActionResponseUnionReceived struct {
+	// This field is from variant [WisdomTreeSettlementFundAmount].
+	Amount TmmfDecimalAmount `json:"amount"`
+	// This field is from variant [WisdomTreeSettlementFundAmount].
+	Fund TmmfFund `json:"fund"`
+	// This field is from variant [WisdomTreeSettlementWithdrawAssetAmount].
+	WithdrawAsset TmmfCurrency `json:"withdraw_asset"`
+	JSON          struct {
+		Amount        respjson.Field
+		Fund          respjson.Field
+		WithdrawAsset respjson.Field
+		raw           string
+	} `json:"-"`
+}
+
+func (r *TmmfOrderActionResponseUnionReceived) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// TmmfOrderActionResponseUnionRequested is an implicit subunion of
+// [TmmfOrderActionResponseUnion]. TmmfOrderActionResponseUnionRequested provides
+// convenient access to the sub-properties of the union.
+//
+// For type safety it is recommended to directly use a variant of the
+// [TmmfOrderActionResponseUnion].
+type TmmfOrderActionResponseUnionRequested struct {
+	// This field is from variant [WisdomTreeSettlementDepositAssetAmount].
+	Amount TmmfDecimalAmount `json:"amount"`
+	// This field is from variant [WisdomTreeSettlementDepositAssetAmount].
+	DepositAsset TmmfCurrency `json:"deposit_asset"`
+	// This field is from variant [WisdomTreeSettlementFundAmount].
+	Fund TmmfFund `json:"fund"`
+	JSON struct {
+		Amount       respjson.Field
+		DepositAsset respjson.Field
+		Fund         respjson.Field
+		raw          string
+	} `json:"-"`
+}
+
+func (r *TmmfOrderActionResponseUnionRequested) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The provider's fees for a tMMF order, in the currency it settles in: the deposit
+// asset for a deposit, the withdraw asset for a withdrawal.
+type TmmfOrderFee struct {
+	// A non-negative decimal amount in the asset's standard unit, e.g. "0.50".
+	Amount string `json:"amount" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Amount      respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r TmmfOrderFee) RawJSON() string { return r.JSON.raw }
+func (r *TmmfOrderFee) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -1905,6 +2016,24 @@ type TmmfWithdrawActionResponse struct {
 	ID string `json:"id" api:"required"`
 	// ISO 8601 timestamp of when the wallet action was created.
 	CreatedAt time.Time `json:"created_at" api:"required" format:"date-time"`
+	// When the provider expects the order to settle, as an ISO 8601 date-time (e.g.
+	// `2026-11-05T21:00:00Z`), or null until it reports one.
+	ExpectedSettlementDate string `json:"expected_settlement_date" api:"required"`
+	// The provider's fees for a tMMF order, in the currency it settles in: the deposit
+	// asset for a deposit, the withdraw asset for a withdrawal.
+	Fee TmmfOrderFee `json:"fee" api:"required"`
+	// NAV per share in USD the provider reports for the order, as a decimal string
+	// (e.g. `1.0005`), or null until it reports one.
+	NavUsd string `json:"nav_usd" api:"required"`
+	// How a tMMF order fills: `secondary` from the provider pool in minutes, or
+	// `primary` at the next NAV strike.
+	//
+	// Any of "primary", "secondary".
+	OrderType TmmfOrderType `json:"order_type" api:"required"`
+	// An amount of the currency a tMMF withdrawal receives.
+	Received WisdomTreeSettlementWithdrawAssetAmount `json:"received" api:"required"`
+	// An amount of fund shares a tMMF order sends or receives.
+	Requested WisdomTreeSettlementFundAmount `json:"requested" api:"required"`
 	// Status of a wallet action.
 	//
 	// Any of "pending", "succeeded", "rejected", "failed".
@@ -1921,16 +2050,22 @@ type TmmfWithdrawActionResponse struct {
 	Steps []WalletActionStepUnion `json:"steps"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		ID            respjson.Field
-		CreatedAt     respjson.Field
-		Status        respjson.Field
-		Type          respjson.Field
-		WalletID      respjson.Field
-		FailureReason respjson.Field
-		ReferenceID   respjson.Field
-		Steps         respjson.Field
-		ExtraFields   map[string]respjson.Field
-		raw           string
+		ID                     respjson.Field
+		CreatedAt              respjson.Field
+		ExpectedSettlementDate respjson.Field
+		Fee                    respjson.Field
+		NavUsd                 respjson.Field
+		OrderType              respjson.Field
+		Received               respjson.Field
+		Requested              respjson.Field
+		Status                 respjson.Field
+		Type                   respjson.Field
+		WalletID               respjson.Field
+		FailureReason          respjson.Field
+		ReferenceID            respjson.Field
+		Steps                  respjson.Field
+		ExtraFields            map[string]respjson.Field
+		raw                    string
 	} `json:"-"`
 }
 
@@ -2225,52 +2360,70 @@ type WalletActionResponseUnion struct {
 	// This field is from variant [PayoutResponse].
 	Provider OrchestrationProvider `json:"provider"`
 	// This field is from variant [PayoutResponse].
-	Source PayoutSourceResp `json:"source"`
-	JSON   struct {
-		ID                  respjson.Field
-		Caip2               respjson.Field
-		CreatedAt           respjson.Field
-		InputAmount         respjson.Field
-		InputToken          respjson.Field
-		OutputAmount        respjson.Field
-		OutputToken         respjson.Field
-		Status              respjson.Field
-		Type                respjson.Field
-		WalletID            respjson.Field
-		DestinationAddress  respjson.Field
-		DestinationCaip2    respjson.Field
-		EstimatedFees       respjson.Field
-		EstimatedGas        respjson.Field
-		FailureReason       respjson.Field
-		Fees                respjson.Field
-		Gas                 respjson.Field
-		ReferenceID         respjson.Field
-		Steps               respjson.Field
-		DestinationAmount   respjson.Field
-		SourceChain         respjson.Field
-		AmountType          respjson.Field
-		DestinationAsset    respjson.Field
-		DestinationChain    respjson.Field
-		SourceAmount        respjson.Field
-		SourceAsset         respjson.Field
-		SourceAssetAddress  respjson.Field
-		SourceAssetDecimals respjson.Field
-		AssetAddress        respjson.Field
-		RawAmount           respjson.Field
-		ShareAmount         respjson.Field
-		VaultAddress        respjson.Field
-		VaultID             respjson.Field
-		Amount              respjson.Field
-		Asset               respjson.Field
-		Decimals            respjson.Field
-		Chain               respjson.Field
-		Rewards             respjson.Field
-		Destination         respjson.Field
-		DeveloperFeePercent respjson.Field
-		Environment         respjson.Field
-		Provider            respjson.Field
-		Source              respjson.Field
-		raw                 string
+	Source                 PayoutSourceResp `json:"source"`
+	ExpectedSettlementDate string           `json:"expected_settlement_date"`
+	// This field is from variant [TmmfDepositActionResponse].
+	Fee    TmmfOrderFee `json:"fee"`
+	NavUsd string       `json:"nav_usd"`
+	// This field is from variant [TmmfDepositActionResponse].
+	OrderType TmmfOrderType `json:"order_type"`
+	// This field is a union of [WisdomTreeSettlementFundAmount],
+	// [WisdomTreeSettlementWithdrawAssetAmount]
+	Received WalletActionResponseUnionReceived `json:"received"`
+	// This field is a union of [WisdomTreeSettlementDepositAssetAmount],
+	// [WisdomTreeSettlementFundAmount]
+	Requested WalletActionResponseUnionRequested `json:"requested"`
+	JSON      struct {
+		ID                     respjson.Field
+		Caip2                  respjson.Field
+		CreatedAt              respjson.Field
+		InputAmount            respjson.Field
+		InputToken             respjson.Field
+		OutputAmount           respjson.Field
+		OutputToken            respjson.Field
+		Status                 respjson.Field
+		Type                   respjson.Field
+		WalletID               respjson.Field
+		DestinationAddress     respjson.Field
+		DestinationCaip2       respjson.Field
+		EstimatedFees          respjson.Field
+		EstimatedGas           respjson.Field
+		FailureReason          respjson.Field
+		Fees                   respjson.Field
+		Gas                    respjson.Field
+		ReferenceID            respjson.Field
+		Steps                  respjson.Field
+		DestinationAmount      respjson.Field
+		SourceChain            respjson.Field
+		AmountType             respjson.Field
+		DestinationAsset       respjson.Field
+		DestinationChain       respjson.Field
+		SourceAmount           respjson.Field
+		SourceAsset            respjson.Field
+		SourceAssetAddress     respjson.Field
+		SourceAssetDecimals    respjson.Field
+		AssetAddress           respjson.Field
+		RawAmount              respjson.Field
+		ShareAmount            respjson.Field
+		VaultAddress           respjson.Field
+		VaultID                respjson.Field
+		Amount                 respjson.Field
+		Asset                  respjson.Field
+		Decimals               respjson.Field
+		Chain                  respjson.Field
+		Rewards                respjson.Field
+		Destination            respjson.Field
+		DeveloperFeePercent    respjson.Field
+		Environment            respjson.Field
+		Provider               respjson.Field
+		Source                 respjson.Field
+		ExpectedSettlementDate respjson.Field
+		Fee                    respjson.Field
+		NavUsd                 respjson.Field
+		OrderType              respjson.Field
+		Received               respjson.Field
+		Requested              respjson.Field
+		raw                    string
 	} `json:"-"`
 }
 
@@ -2382,6 +2535,56 @@ func (r *WalletActionResponseUnion) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// WalletActionResponseUnionReceived is an implicit subunion of
+// [WalletActionResponseUnion]. WalletActionResponseUnionReceived provides
+// convenient access to the sub-properties of the union.
+//
+// For type safety it is recommended to directly use a variant of the
+// [WalletActionResponseUnion].
+type WalletActionResponseUnionReceived struct {
+	// This field is from variant [WisdomTreeSettlementFundAmount].
+	Amount TmmfDecimalAmount `json:"amount"`
+	// This field is from variant [WisdomTreeSettlementFundAmount].
+	Fund TmmfFund `json:"fund"`
+	// This field is from variant [WisdomTreeSettlementWithdrawAssetAmount].
+	WithdrawAsset TmmfCurrency `json:"withdraw_asset"`
+	JSON          struct {
+		Amount        respjson.Field
+		Fund          respjson.Field
+		WithdrawAsset respjson.Field
+		raw           string
+	} `json:"-"`
+}
+
+func (r *WalletActionResponseUnionReceived) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// WalletActionResponseUnionRequested is an implicit subunion of
+// [WalletActionResponseUnion]. WalletActionResponseUnionRequested provides
+// convenient access to the sub-properties of the union.
+//
+// For type safety it is recommended to directly use a variant of the
+// [WalletActionResponseUnion].
+type WalletActionResponseUnionRequested struct {
+	// This field is from variant [WisdomTreeSettlementDepositAssetAmount].
+	Amount TmmfDecimalAmount `json:"amount"`
+	// This field is from variant [WisdomTreeSettlementDepositAssetAmount].
+	DepositAsset TmmfCurrency `json:"deposit_asset"`
+	// This field is from variant [WisdomTreeSettlementFundAmount].
+	Fund TmmfFund `json:"fund"`
+	JSON struct {
+		Amount       respjson.Field
+		DepositAsset respjson.Field
+		Fund         respjson.Field
+		raw          string
+	} `json:"-"`
+}
+
+func (r *WalletActionResponseUnionRequested) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 // Status of a wallet action.
 type WalletActionStatus string
 
@@ -2430,12 +2633,6 @@ type WalletActionStepUnion struct {
 	// This field is from variant [CustodianTransactionWalletActionStep].
 	Custodian string `json:"custodian"`
 	// This field is from variant [WisdomTreeSettlementWalletActionStep].
-	OrderType TmmfOrderType `json:"order_type"`
-	// This field is from variant [WisdomTreeSettlementWalletActionStep].
-	Received WisdomTreeSettlementReceivedAmountUnion `json:"received"`
-	// This field is from variant [WisdomTreeSettlementWalletActionStep].
-	Requested WisdomTreeSettlementRequestedAmountUnion `json:"requested"`
-	// This field is from variant [WisdomTreeSettlementWalletActionStep].
 	SettlementTransactionHash string `json:"settlement_transaction_hash"`
 	JSON                      struct {
 		Caip2                     respjson.Field
@@ -2453,9 +2650,6 @@ type WalletActionStepUnion struct {
 		TransactionID             respjson.Field
 		Provider                  respjson.Field
 		Custodian                 respjson.Field
-		OrderType                 respjson.Field
-		Received                  respjson.Field
-		Requested                 respjson.Field
 		SettlementTransactionHash respjson.Field
 		raw                       string
 	} `json:"-"`
@@ -2616,96 +2810,11 @@ func (r *WisdomTreeSettlementFundAmount) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// WisdomTreeSettlementReceivedAmountUnion contains all possible properties and
-// values from [WisdomTreeSettlementFundAmount],
-// [WisdomTreeSettlementWithdrawAssetAmount].
-//
-// Use the methods beginning with 'As' to cast the union to one of its variants.
-type WisdomTreeSettlementReceivedAmountUnion struct {
-	// This field is from variant [WisdomTreeSettlementFundAmount].
-	Amount TmmfDecimalAmount `json:"amount"`
-	// This field is from variant [WisdomTreeSettlementFundAmount].
-	Fund TmmfFund `json:"fund"`
-	// This field is from variant [WisdomTreeSettlementWithdrawAssetAmount].
-	WithdrawAsset TmmfCurrency `json:"withdraw_asset"`
-	JSON          struct {
-		Amount        respjson.Field
-		Fund          respjson.Field
-		WithdrawAsset respjson.Field
-		raw           string
-	} `json:"-"`
-}
-
-func (u WisdomTreeSettlementReceivedAmountUnion) AsWisdomTreeSettlementFundAmount() (v WisdomTreeSettlementFundAmount) {
-	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
-	return
-}
-
-func (u WisdomTreeSettlementReceivedAmountUnion) AsWisdomTreeSettlementWithdrawAssetAmount() (v WisdomTreeSettlementWithdrawAssetAmount) {
-	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
-	return
-}
-
-// Returns the unmodified JSON received from the API
-func (u WisdomTreeSettlementReceivedAmountUnion) RawJSON() string { return u.JSON.raw }
-
-func (r *WisdomTreeSettlementReceivedAmountUnion) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-// WisdomTreeSettlementRequestedAmountUnion contains all possible properties and
-// values from [WisdomTreeSettlementDepositAssetAmount],
-// [WisdomTreeSettlementFundAmount].
-//
-// Use the methods beginning with 'As' to cast the union to one of its variants.
-type WisdomTreeSettlementRequestedAmountUnion struct {
-	// This field is from variant [WisdomTreeSettlementDepositAssetAmount].
-	Amount TmmfDecimalAmount `json:"amount"`
-	// This field is from variant [WisdomTreeSettlementDepositAssetAmount].
-	DepositAsset TmmfCurrency `json:"deposit_asset"`
-	// This field is from variant [WisdomTreeSettlementFundAmount].
-	Fund TmmfFund `json:"fund"`
-	JSON struct {
-		Amount       respjson.Field
-		DepositAsset respjson.Field
-		Fund         respjson.Field
-		raw          string
-	} `json:"-"`
-}
-
-func (u WisdomTreeSettlementRequestedAmountUnion) AsWisdomTreeSettlementDepositAssetAmount() (v WisdomTreeSettlementDepositAssetAmount) {
-	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
-	return
-}
-
-func (u WisdomTreeSettlementRequestedAmountUnion) AsWisdomTreeSettlementFundAmount() (v WisdomTreeSettlementFundAmount) {
-	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
-	return
-}
-
-// Returns the unmodified JSON received from the API
-func (u WisdomTreeSettlementRequestedAmountUnion) RawJSON() string { return u.JSON.raw }
-
-func (r *WisdomTreeSettlementRequestedAmountUnion) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
 // A wallet action step representing the settlement of a tokenized money market
 // fund (tMMF) order by WisdomTree.
 type WisdomTreeSettlementWalletActionStep struct {
 	// CAIP-2 identifier of the chain the order trades on.
 	Caip2 string `json:"caip2" api:"required"`
-	// How a tMMF order fills: `secondary` from the provider pool in minutes, or
-	// `primary` at the next NAV strike.
-	//
-	// Any of "primary", "secondary".
-	OrderType TmmfOrderType `json:"order_type" api:"required"`
-	// What a tMMF order receives: fund shares for a deposit, the withdraw asset for a
-	// withdrawal.
-	Received WisdomTreeSettlementReceivedAmountUnion `json:"received" api:"required"`
-	// What a tMMF order sends: the deposit asset for a deposit, fund shares for a
-	// withdrawal.
-	Requested WisdomTreeSettlementRequestedAmountUnion `json:"requested" api:"required"`
 	// The transaction that delivered the received asset. Null until Privy verifies the
 	// settlement.
 	SettlementTransactionHash string `json:"settlement_transaction_hash" api:"required"`
@@ -2718,9 +2827,6 @@ type WisdomTreeSettlementWalletActionStep struct {
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Caip2                     respjson.Field
-		OrderType                 respjson.Field
-		Received                  respjson.Field
-		Requested                 respjson.Field
 		SettlementTransactionHash respjson.Field
 		Status                    respjson.Field
 		Type                      respjson.Field
