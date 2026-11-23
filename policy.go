@@ -1657,6 +1657,7 @@ const (
 	PolicyMethodPersonalSign             PolicyMethod = "personal_sign"
 	PolicyMethodEthSign7702Authorization PolicyMethod = "eth_sign7702Authorization"
 	PolicyMethodWalletSendCalls          PolicyMethod = "wallet_sendCalls"
+	PolicyMethodSecp256k1Sign            PolicyMethod = "secp256k1_sign"
 	PolicyMethodSignTransaction          PolicyMethod = "signTransaction"
 	PolicyMethodSignAndSendTransaction   PolicyMethod = "signAndSendTransaction"
 	PolicyMethodSignMessage              PolicyMethod = "signMessage"
@@ -1682,14 +1683,6 @@ type PolicyRuleRequestBodyResp struct {
 	Action     PolicyAction               `json:"action" api:"required"`
 	Conditions []PolicyConditionUnionResp `json:"conditions" api:"required"`
 	// Method the rule applies to.
-	//
-	// Any of "eth_sendTransaction", "eth_signTransaction", "eth_signUserOperation",
-	// "eth_signTypedData_v4", "personal_sign", "eth_sign7702Authorization",
-	// "wallet_sendCalls", "signTransaction", "signAndSendTransaction", "signMessage",
-	// "exportPrivateKey", "exportSeedPhrase", "signTransactionBytes",
-	// "signRawMessageBytes", "tron_sendTransaction", "tron_signTransaction",
-	// "xrpl_signTransaction", "earn_deposit", "earn_withdraw", "earn_incentive_claim",
-	// "transfer", "\*".
 	Method PolicyMethod `json:"method" api:"required"`
 	Name   string       `json:"name" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -1728,14 +1721,6 @@ type PolicyRuleRequestBody struct {
 	Action     PolicyAction           `json:"action,omitzero" api:"required"`
 	Conditions []PolicyConditionUnion `json:"conditions,omitzero" api:"required"`
 	// Method the rule applies to.
-	//
-	// Any of "eth_sendTransaction", "eth_signTransaction", "eth_signUserOperation",
-	// "eth_signTypedData_v4", "personal_sign", "eth_sign7702Authorization",
-	// "wallet_sendCalls", "signTransaction", "signAndSendTransaction", "signMessage",
-	// "exportPrivateKey", "exportSeedPhrase", "signTransactionBytes",
-	// "signRawMessageBytes", "tron_sendTransaction", "tron_signTransaction",
-	// "xrpl_signTransaction", "earn_deposit", "earn_withdraw", "earn_incentive_claim",
-	// "transfer", "\*".
 	Method PolicyMethod `json:"method,omitzero" api:"required"`
 	Name   string       `json:"name" api:"required"`
 	paramObj
@@ -1759,14 +1744,6 @@ type PolicyRuleResponse struct {
 	Action     PolicyAction               `json:"action" api:"required"`
 	Conditions []PolicyConditionUnionResp `json:"conditions" api:"required"`
 	// Method the rule applies to.
-	//
-	// Any of "eth_sendTransaction", "eth_signTransaction", "eth_signUserOperation",
-	// "eth_signTypedData_v4", "personal_sign", "eth_sign7702Authorization",
-	// "wallet_sendCalls", "signTransaction", "signAndSendTransaction", "signMessage",
-	// "exportPrivateKey", "exportSeedPhrase", "signTransactionBytes",
-	// "signRawMessageBytes", "tron_sendTransaction", "tron_signTransaction",
-	// "xrpl_signTransaction", "earn_deposit", "earn_withdraw", "earn_incentive_claim",
-	// "transfer", "\*".
 	Method PolicyMethod `json:"method" api:"required"`
 	Name   string       `json:"name" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -2663,15 +2640,10 @@ func (r *TronCalldataCondition) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// TRON transaction fields for TransferContract and TriggerSmartContract
-// transaction types.
+// Policy condition evaluated against decoded TRON transaction fields.
 type TronTransactionConditionResp struct {
-	// Supported TRON transaction fields for TransferContract and TriggerSmartContract
-	// in format "TransactionType.field_name".
-	//
-	// Any of "TransferContract.to_address", "TransferContract.amount",
-	// "TriggerSmartContract.contract_address", "TriggerSmartContract.call_value",
-	// "TriggerSmartContract.token_id", "TriggerSmartContract.call_token_value".
+	// Supported TRON transaction field paths for policy conditions, in
+	// "TransactionType.field_name" format.
 	Field TronTransactionConditionField `json:"field" api:"required"`
 	// Any of "tron_transaction".
 	FieldSource TronTransactionConditionFieldSource `json:"field_source" api:"required"`
@@ -2716,17 +2688,12 @@ const (
 	TronTransactionConditionFieldSourceTronTransaction TronTransactionConditionFieldSource = "tron_transaction"
 )
 
-// TRON transaction fields for TransferContract and TriggerSmartContract
-// transaction types.
+// Policy condition evaluated against decoded TRON transaction fields.
 //
 // The properties Field, FieldSource, Operator, Value are required.
 type TronTransactionCondition struct {
-	// Supported TRON transaction fields for TransferContract and TriggerSmartContract
-	// in format "TransactionType.field_name".
-	//
-	// Any of "TransferContract.to_address", "TransferContract.amount",
-	// "TriggerSmartContract.contract_address", "TriggerSmartContract.call_value",
-	// "TriggerSmartContract.token_id", "TriggerSmartContract.call_token_value".
+	// Supported TRON transaction field paths for policy conditions, in
+	// "TransactionType.field_name" format.
 	Field TronTransactionConditionField `json:"field,omitzero" api:"required"`
 	// Any of "tron_transaction".
 	FieldSource TronTransactionConditionFieldSource `json:"field_source,omitzero" api:"required"`
@@ -2749,17 +2716,23 @@ func (r *TronTransactionCondition) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Supported TRON transaction fields for TransferContract and TriggerSmartContract
-// in format "TransactionType.field_name".
+// Supported TRON transaction field paths for policy conditions, in
+// "TransactionType.field_name" format.
 type TronTransactionConditionField string
 
 const (
-	TronTransactionConditionFieldTransferContractToAddress           TronTransactionConditionField = "TransferContract.to_address"
-	TronTransactionConditionFieldTransferContractAmount              TronTransactionConditionField = "TransferContract.amount"
-	TronTransactionConditionFieldTriggerSmartContractContractAddress TronTransactionConditionField = "TriggerSmartContract.contract_address"
-	TronTransactionConditionFieldTriggerSmartContractCallValue       TronTransactionConditionField = "TriggerSmartContract.call_value"
-	TronTransactionConditionFieldTriggerSmartContractTokenID         TronTransactionConditionField = "TriggerSmartContract.token_id"
-	TronTransactionConditionFieldTriggerSmartContractCallTokenValue  TronTransactionConditionField = "TriggerSmartContract.call_token_value"
+	TronTransactionConditionFieldTransferContractToAddress                 TronTransactionConditionField = "TransferContract.to_address"
+	TronTransactionConditionFieldTransferContractAmount                    TronTransactionConditionField = "TransferContract.amount"
+	TronTransactionConditionFieldTriggerSmartContractContractAddress       TronTransactionConditionField = "TriggerSmartContract.contract_address"
+	TronTransactionConditionFieldTriggerSmartContractCallValue             TronTransactionConditionField = "TriggerSmartContract.call_value"
+	TronTransactionConditionFieldTriggerSmartContractTokenID               TronTransactionConditionField = "TriggerSmartContract.token_id"
+	TronTransactionConditionFieldTriggerSmartContractCallTokenValue        TronTransactionConditionField = "TriggerSmartContract.call_token_value"
+	TronTransactionConditionFieldDelegateResourceContractReceiverAddress   TronTransactionConditionField = "DelegateResourceContract.receiver_address"
+	TronTransactionConditionFieldDelegateResourceContractBalance           TronTransactionConditionField = "DelegateResourceContract.balance"
+	TronTransactionConditionFieldDelegateResourceContractResource          TronTransactionConditionField = "DelegateResourceContract.resource"
+	TronTransactionConditionFieldUnDelegateResourceContractReceiverAddress TronTransactionConditionField = "UnDelegateResourceContract.receiver_address"
+	TronTransactionConditionFieldUnDelegateResourceContractBalance         TronTransactionConditionField = "UnDelegateResourceContract.balance"
+	TronTransactionConditionFieldUnDelegateResourceContractResource        TronTransactionConditionField = "UnDelegateResourceContract.resource"
 )
 
 // The typed data structure containing EIP-712 types and the primary type for typed
@@ -2990,14 +2963,6 @@ type PolicyNewParamsRule struct {
 	Action     PolicyAction           `json:"action,omitzero" api:"required"`
 	Conditions []PolicyConditionUnion `json:"conditions,omitzero" api:"required"`
 	// Method the rule applies to.
-	//
-	// Any of "eth_sendTransaction", "eth_signTransaction", "eth_signUserOperation",
-	// "eth_signTypedData_v4", "personal_sign", "eth_sign7702Authorization",
-	// "wallet_sendCalls", "signTransaction", "signAndSendTransaction", "signMessage",
-	// "exportPrivateKey", "exportSeedPhrase", "signTransactionBytes",
-	// "signRawMessageBytes", "tron_sendTransaction", "tron_signTransaction",
-	// "xrpl_signTransaction", "earn_deposit", "earn_withdraw", "earn_incentive_claim",
-	// "transfer", "\*".
 	Method PolicyMethod      `json:"method,omitzero" api:"required"`
 	Name   string            `json:"name" api:"required"`
 	ID     param.Opt[string] `json:"id,omitzero"`
