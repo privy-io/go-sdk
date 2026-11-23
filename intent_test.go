@@ -604,7 +604,7 @@ func TestIntentUpdateKeyQuorumWithOptionalParams(t *testing.T) {
 		"key_quorum_id",
 		privyclient.IntentUpdateKeyQuorumParams{
 			KeyQuorumUpdateRequestBody: privyclient.KeyQuorumUpdateRequestBody{
-				AuthorizationThreshold: privyclient.Float(0),
+				AuthorizationThreshold: privyclient.Int(0),
 				DisplayName:            privyclient.String("display_name"),
 				KeyQuorumIDs:           []string{"string"},
 				PublicKeys:             []string{"string"},

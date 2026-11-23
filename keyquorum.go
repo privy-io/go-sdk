@@ -173,8 +173,8 @@ func (r *KeyQuorum) UnmarshalJSON(data []byte) error {
 type KeyQuorumCreateRequestBody struct {
 	// The number of keys that must sign for an action to be valid. Must be less than
 	// or equal to total number of key quorum members.
-	AuthorizationThreshold param.Opt[float64] `json:"authorization_threshold,omitzero"`
-	DisplayName            param.Opt[string]  `json:"display_name,omitzero"`
+	AuthorizationThreshold param.Opt[int64]  `json:"authorization_threshold,omitzero"`
+	DisplayName            param.Opt[string] `json:"display_name,omitzero"`
 	// List of key quorum IDs that should be members of this key quorum. Key quorums
 	// can only be nested 1 level deep. At least one of `user_ids`, `public_keys`, or
 	// `key_quorum_ids` is required.
@@ -203,8 +203,8 @@ func (r *KeyQuorumCreateRequestBody) UnmarshalJSON(data []byte) error {
 type KeyQuorumUpdateRequestBodyResp struct {
 	// The number of keys that must sign for an action to be valid. Must be less than
 	// or equal to total number of key quorum members.
-	AuthorizationThreshold float64 `json:"authorization_threshold"`
-	DisplayName            string  `json:"display_name"`
+	AuthorizationThreshold int64  `json:"authorization_threshold"`
+	DisplayName            string `json:"display_name"`
 	// List of key quorum IDs that should be members of this key quorum. Key quorums
 	// can only be nested 1 level deep.
 	KeyQuorumIDs []string `json:"key_quorum_ids"`
@@ -247,8 +247,8 @@ func (r KeyQuorumUpdateRequestBodyResp) ToParam() KeyQuorumUpdateRequestBody {
 type KeyQuorumUpdateRequestBody struct {
 	// The number of keys that must sign for an action to be valid. Must be less than
 	// or equal to total number of key quorum members.
-	AuthorizationThreshold param.Opt[float64] `json:"authorization_threshold,omitzero"`
-	DisplayName            param.Opt[string]  `json:"display_name,omitzero"`
+	AuthorizationThreshold param.Opt[int64]  `json:"authorization_threshold,omitzero"`
+	DisplayName            param.Opt[string] `json:"display_name,omitzero"`
 	// List of key quorum IDs that should be members of this key quorum. Key quorums
 	// can only be nested 1 level deep.
 	KeyQuorumIDs []string `json:"key_quorum_ids,omitzero"`

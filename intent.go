@@ -1473,7 +1473,7 @@ type IntentResponseUnionRequestDetailsBody struct {
 	// This field is from variant [PolicyRuleRequestBodyResp].
 	Conditions []PolicyConditionUnionResp `json:"conditions"`
 	// This field is from variant [KeyQuorumUpdateRequestBodyResp].
-	AuthorizationThreshold float64 `json:"authorization_threshold"`
+	AuthorizationThreshold int64 `json:"authorization_threshold"`
 	// This field is from variant [KeyQuorumUpdateRequestBodyResp].
 	KeyQuorumIDs []string `json:"key_quorum_ids"`
 	// This field is from variant [KeyQuorumUpdateRequestBodyResp].
@@ -2081,7 +2081,7 @@ func (r *KeyQuorumIntentRequestDetailsUnion) UnmarshalJSON(data []byte) error {
 // [KeyQuorumIntentRequestDetailsUnion].
 type KeyQuorumIntentRequestDetailsUnionBody struct {
 	// This field is from variant [KeyQuorumUpdateRequestBodyResp].
-	AuthorizationThreshold float64 `json:"authorization_threshold"`
+	AuthorizationThreshold int64 `json:"authorization_threshold"`
 	// This field is from variant [KeyQuorumUpdateRequestBodyResp].
 	DisplayName string `json:"display_name"`
 	// This field is from variant [KeyQuorumUpdateRequestBodyResp].
