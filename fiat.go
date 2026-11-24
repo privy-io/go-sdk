@@ -266,6 +266,31 @@ const (
 	ExternalFiatAccountBusinessOwnerTypeBusiness ExternalFiatAccountBusinessOwnerType = "business"
 )
 
+// Mexican CLABE account data for SPEI payouts.
+//
+// The properties AccountNumber, Type are required.
+type ExternalFiatAccountClabeData struct {
+	// The 18-digit CLABE account number.
+	AccountNumber string `json:"account_number" api:"required"`
+	// Any of "clabe".
+	Type ExternalFiatAccountClabeDataType `json:"type,omitzero" api:"required"`
+	paramObj
+}
+
+func (r ExternalFiatAccountClabeData) MarshalJSON() (data []byte, err error) {
+	type shadow ExternalFiatAccountClabeData
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ExternalFiatAccountClabeData) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ExternalFiatAccountClabeDataType string
+
+const (
+	ExternalFiatAccountClabeDataTypeClabe ExternalFiatAccountClabeDataType = "clabe"
+)
+
 func ExternalFiatAccountDataOfUs(accountNumber string, routingNumber string, type_ ExternalFiatAccountUsDataType) ExternalFiatAccountDataUnion {
 	var us ExternalFiatAccountUsData
 	us.AccountNumber = accountNumber
@@ -288,6 +313,12 @@ func ExternalFiatAccountDataOfPix(type_ ExternalFiatAccountPixDataType) External
 	return ExternalFiatAccountDataUnion{OfPix: &pix}
 }
 
+func ExternalFiatAccountDataOfClabe(accountNumber string) ExternalFiatAccountDataUnion {
+	var clabe ExternalFiatAccountClabeData
+	clabe.AccountNumber = accountNumber
+	return ExternalFiatAccountDataUnion{OfClabe: &clabe}
+}
+
 // Only one field can be non-zero.
 //
 // Use [param.IsOmitted] to confirm if a field is set.
@@ -297,6 +328,7 @@ type ExternalFiatAccountDataUnion struct {
 	OfPix   *ExternalFiatAccountPixData   `json:",omitzero,inline"`
 	OfIban  *ExternalFiatAccountIbanData  `json:",omitzero,inline"`
 	OfSwift *ExternalFiatAccountSwiftData `json:",omitzero,inline"`
+	OfClabe *ExternalFiatAccountClabeData `json:",omitzero,inline"`
 	paramUnion
 }
 
@@ -305,7 +337,8 @@ func (u ExternalFiatAccountDataUnion) MarshalJSON() ([]byte, error) {
 		u.OfGB,
 		u.OfPix,
 		u.OfIban,
-		u.OfSwift)
+		u.OfSwift,
+		u.OfClabe)
 }
 func (u *ExternalFiatAccountDataUnion) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, u)
@@ -319,6 +352,7 @@ func init() {
 		apijson.Discriminator[ExternalFiatAccountPixData]("pix"),
 		apijson.Discriminator[ExternalFiatAccountIbanData]("iban"),
 		apijson.Discriminator[ExternalFiatAccountSwiftData]("swift"),
+		apijson.Discriminator[ExternalFiatAccountClabeData]("clabe"),
 	)
 }
 
@@ -1820,9 +1854,6 @@ type PayoutDestinationResp struct {
 	FiatAccountID string `json:"fiat_account_id" api:"required"`
 	// A fiat payment rail a payout can settle over. `ach` is a standard ACH credit to
 	// the destination account.
-	//
-	// Any of "ach", "ach_same_day", "wire", "fednow", "sepa", "faster_payments",
-	// "pix".
 	PaymentRail PayoutPaymentRail `json:"payment_rail"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -1856,9 +1887,6 @@ type PayoutDestination struct {
 	FiatAccountID string `json:"fiat_account_id" api:"required"`
 	// A fiat payment rail a payout can settle over. `ach` is a standard ACH credit to
 	// the destination account.
-	//
-	// Any of "ach", "ach_same_day", "wire", "fednow", "sepa", "faster_payments",
-	// "pix".
 	PaymentRail PayoutPaymentRail `json:"payment_rail,omitzero"`
 	paramObj
 }
@@ -1883,6 +1911,7 @@ const (
 	PayoutPaymentRailSepa           PayoutPaymentRail = "sepa"
 	PayoutPaymentRailFasterPayments PayoutPaymentRail = "faster_payments"
 	PayoutPaymentRailPix            PayoutPaymentRail = "pix"
+	PayoutPaymentRailSpei           PayoutPaymentRail = "spei"
 )
 
 // The source crypto asset, chain, and amount for a payout.
