@@ -31,6 +31,7 @@ func TestUserEarnTmmfGetWithOptionalParams(t *testing.T) {
 		context.TODO(),
 		"x",
 		privyclient.UserEarnTmmfGetParams{
+			Environment:   privyclient.KyxEnvironmentProduction,
 			Provider:      privyclient.TmmfProviderWisdomtree,
 			WalletID:      privyclient.String("x"),
 			WalletsCursor: privyclient.String("x"),

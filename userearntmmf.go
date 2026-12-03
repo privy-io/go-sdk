@@ -57,6 +57,10 @@ type UserEarnTmmfGetParams struct {
 	WalletsCursor param.Opt[string] `query:"wallets_cursor,omitzero" json:"-"`
 	// Maximum number of wallet registrations to return.
 	WalletsLimit param.Opt[int64] `query:"wallets_limit,omitzero" json:"-"`
+	// Provider environment. Defaults to sandbox.
+	//
+	// Any of "production", "sandbox".
+	Environment KyxEnvironment `query:"environment,omitzero" json:"-"`
 	// The fund provider.
 	Provider TmmfProvider `query:"provider,omitzero" json:"-"`
 	paramObj

@@ -1281,6 +1281,10 @@ type TmmfWalletUpdatedWebhookPayload struct {
 	Chain TmmfChain `json:"chain" api:"required"`
 	// Unix timestamp in milliseconds when the wallet registration was created.
 	CreatedAt int64 `json:"created_at" api:"required"`
+	// Provider environment (production or sandbox).
+	//
+	// Any of "production", "sandbox".
+	Environment KyxEnvironment `json:"environment" api:"required"`
 	// The ID of this event, stable across repeat deliveries so clients can deduplicate
 	// on it.
 	EventID string `json:"event_id" api:"required"`
@@ -1310,6 +1314,7 @@ type TmmfWalletUpdatedWebhookPayload struct {
 		Address     respjson.Field
 		Chain       respjson.Field
 		CreatedAt   respjson.Field
+		Environment respjson.Field
 		EventID     respjson.Field
 		Provider    respjson.Field
 		Status      respjson.Field

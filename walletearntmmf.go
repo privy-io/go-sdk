@@ -142,6 +142,10 @@ type WalletEarnTmmfListPositionsParams struct {
 	// Fund ticker, e.g. "WTGXX". Case-insensitive.
 	Fund  param.Opt[TmmfFund] `query:"fund,omitzero" json:"-"`
 	Limit param.Opt[int64]    `query:"limit,omitzero" json:"-"`
+	// Provider environment. Defaults to sandbox.
+	//
+	// Any of "production", "sandbox".
+	Environment KyxEnvironment `query:"environment,omitzero" json:"-"`
 	// The fund provider.
 	Provider TmmfProvider `query:"provider,omitzero" json:"-"`
 	paramObj

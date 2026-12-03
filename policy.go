@@ -2784,6 +2784,56 @@ func (r *TypedDataInput) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// Fields to update on a condition set item; at least one is required.
+type UpdateConditionSetItemRequestBodyResp struct {
+	// New label for the item, unique within the condition set ignoring case, or `null`
+	// to remove it.
+	Name string `json:"name" api:"nullable"`
+	// New value for the item, which must not already exist in the condition set.
+	Value string `json:"value"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Name        respjson.Field
+		Value       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r UpdateConditionSetItemRequestBodyResp) RawJSON() string { return r.JSON.raw }
+func (r *UpdateConditionSetItemRequestBodyResp) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this UpdateConditionSetItemRequestBodyResp to a
+// UpdateConditionSetItemRequestBody.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// UpdateConditionSetItemRequestBody.Overrides()
+func (r UpdateConditionSetItemRequestBodyResp) ToParam() UpdateConditionSetItemRequestBody {
+	return param.Override[UpdateConditionSetItemRequestBody](json.RawMessage(r.RawJSON()))
+}
+
+// Fields to update on a condition set item; at least one is required.
+type UpdateConditionSetItemRequestBody struct {
+	// New label for the item, unique within the condition set ignoring case, or `null`
+	// to remove it.
+	Name param.Opt[string] `json:"name,omitzero"`
+	// New value for the item, which must not already exist in the condition set.
+	Value param.Opt[string] `json:"value,omitzero"`
+	paramObj
+}
+
+func (r UpdateConditionSetItemRequestBody) MarshalJSON() (data []byte, err error) {
+	type shadow UpdateConditionSetItemRequestBody
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *UpdateConditionSetItemRequestBody) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 // Policy condition evaluated against decoded XRPL transaction fields.
 type XrplTransactionConditionResp struct {
 	// Supported XRPL transaction field paths for policy conditions.

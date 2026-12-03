@@ -59,6 +59,7 @@ func TestUserKYCInitiateLinksWithOptionalParams(t *testing.T) {
 			KYCLinksRequestBody: privyclient.KYCLinksRequestBody{
 				Provider:          privyclient.KyxProviderBridge,
 				ClientAgreementID: privyclient.String("x"),
+				Collect:           privyclient.KYCLinkCollectAll,
 				Email:             privyclient.String("dev@stainless.com"),
 				Endorsements:      []privyclient.KyxEndorsementName{"sepa"},
 				Environment:       privyclient.KyxEnvironmentProduction,

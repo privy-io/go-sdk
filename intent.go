@@ -283,6 +283,27 @@ func (r *IntentService) Transfer(ctx context.Context, walletID string, params In
 	return res, err
 }
 
+// Create an intent to update the value or name of a condition set item in place.
+// The intent must be authorized by the condition set owner before it can be
+// executed.
+func (r *IntentService) UpdateConditionSetItem(ctx context.Context, conditionSetItemID string, params IntentUpdateConditionSetItemParams, opts ...option.RequestOption) (res *ConditionSetItemUpdateIntentResponse, err error) {
+	if !param.IsOmitted(params.PrivyRequestExpiry) {
+		opts = append(opts, option.WithHeader("privy-request-expiry", fmt.Sprintf("%v", params.PrivyRequestExpiry.Value)))
+	}
+	opts = slices.Concat(r.options, opts)
+	if params.ConditionSetID == "" {
+		err = errors.New("missing required condition_set_id parameter")
+		return nil, err
+	}
+	if conditionSetItemID == "" {
+		err = errors.New("missing required condition_set_item_id parameter")
+		return nil, err
+	}
+	path := fmt.Sprintf("v1/intents/condition_sets/%s/condition_set_items/%s", url.PathEscape(params.ConditionSetID), url.PathEscape(conditionSetItemID))
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPatch, path, params, &res, opts...)
+	return res, err
+}
+
 // Create an intent to replace all items in a condition set. The intent must be
 // authorized by the condition set owner before it can be executed.
 func (r *IntentService) UpdateConditionSetItems(ctx context.Context, conditionSetID string, params IntentUpdateConditionSetItemsParams, opts ...option.RequestOption) (res *ConditionSetItemMutateIntentResponse, err error) {
@@ -658,9 +679,39 @@ const (
 	ConditionSetItemIntentDeleteRequestDetailsMethodDelete ConditionSetItemIntentDeleteRequestDetailsMethod = "DELETE"
 )
 
+// Request details for updating a single condition set item in place via intent.
+type ConditionSetItemIntentPatchRequestDetails struct {
+	// Fields to update on a condition set item; at least one is required.
+	Body UpdateConditionSetItemRequestBodyResp `json:"body" api:"required"`
+	// Any of "PATCH".
+	Method ConditionSetItemIntentPatchRequestDetailsMethod `json:"method" api:"required"`
+	URL    string                                          `json:"url" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Body        respjson.Field
+		Method      respjson.Field
+		URL         respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ConditionSetItemIntentPatchRequestDetails) RawJSON() string { return r.JSON.raw }
+func (r *ConditionSetItemIntentPatchRequestDetails) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ConditionSetItemIntentPatchRequestDetailsMethod string
+
+const (
+	ConditionSetItemIntentPatchRequestDetailsMethodPatch ConditionSetItemIntentPatchRequestDetailsMethod = "PATCH"
+)
+
 // ConditionSetItemIntentRequestDetailsUnion contains all possible properties and
 // values from [ConditionSetItemIntentCreateRequestDetails],
 // [ConditionSetItemIntentUpdateRequestDetails],
+// [ConditionSetItemIntentPatchRequestDetails],
 // [ConditionSetItemIntentDeleteRequestDetails].
 //
 // Use the [ConditionSetItemIntentRequestDetailsUnion.AsAny] method to switch on
@@ -668,8 +719,11 @@ const (
 //
 // Use the methods beginning with 'As' to cast the union to one of its variants.
 type ConditionSetItemIntentRequestDetailsUnion struct {
-	Body ConditionSetItemsRequestBodyResp `json:"body"`
-	// Any of "POST", "PUT", "DELETE".
+	// This field is a union of [ConditionSetItemsRequestBodyResp],
+	// [UpdateConditionSetItemRequestBodyResp],
+	// [ConditionSetItemIntentDeleteRequestBody]
+	Body ConditionSetItemIntentRequestDetailsUnionBody `json:"body"`
+	// Any of "POST", "PUT", "PATCH", "DELETE".
 	Method string `json:"method"`
 	URL    string `json:"url"`
 	JSON   struct {
@@ -689,6 +743,7 @@ type anyConditionSetItemIntentRequestDetails interface {
 
 func (ConditionSetItemIntentCreateRequestDetails) implConditionSetItemIntentRequestDetailsUnion() {}
 func (ConditionSetItemIntentUpdateRequestDetails) implConditionSetItemIntentRequestDetailsUnion() {}
+func (ConditionSetItemIntentPatchRequestDetails) implConditionSetItemIntentRequestDetailsUnion()  {}
 func (ConditionSetItemIntentDeleteRequestDetails) implConditionSetItemIntentRequestDetailsUnion() {}
 
 // Use the following switch statement to find the correct variant
@@ -696,6 +751,7 @@ func (ConditionSetItemIntentDeleteRequestDetails) implConditionSetItemIntentRequ
 //	switch variant := ConditionSetItemIntentRequestDetailsUnion.AsAny().(type) {
 //	case privyclient.ConditionSetItemIntentCreateRequestDetails:
 //	case privyclient.ConditionSetItemIntentUpdateRequestDetails:
+//	case privyclient.ConditionSetItemIntentPatchRequestDetails:
 //	case privyclient.ConditionSetItemIntentDeleteRequestDetails:
 //	default:
 //	  fmt.Errorf("no variant present")
@@ -706,6 +762,8 @@ func (u ConditionSetItemIntentRequestDetailsUnion) AsAny() anyConditionSetItemIn
 		return u.AsPost()
 	case "PUT":
 		return u.AsPut()
+	case "PATCH":
+		return u.AsPatch()
 	case "DELETE":
 		return u.AsDelete()
 	}
@@ -722,6 +780,11 @@ func (u ConditionSetItemIntentRequestDetailsUnion) AsPut() (v ConditionSetItemIn
 	return
 }
 
+func (u ConditionSetItemIntentRequestDetailsUnion) AsPatch() (v ConditionSetItemIntentPatchRequestDetails) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
 func (u ConditionSetItemIntentRequestDetailsUnion) AsDelete() (v ConditionSetItemIntentDeleteRequestDetails) {
 	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
@@ -734,12 +797,42 @@ func (r *ConditionSetItemIntentRequestDetailsUnion) UnmarshalJSON(data []byte) e
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// ConditionSetItemIntentRequestDetailsUnionBody is an implicit subunion of
+// [ConditionSetItemIntentRequestDetailsUnion].
+// ConditionSetItemIntentRequestDetailsUnionBody provides convenient access to the
+// sub-properties of the union.
+//
+// For type safety it is recommended to directly use a variant of the
+// [ConditionSetItemIntentRequestDetailsUnion].
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfConditionSetItemsRequestBody]
+type ConditionSetItemIntentRequestDetailsUnionBody struct {
+	// This field will be present if the value is a [ConditionSetItemsRequestBodyResp]
+	// instead of an object.
+	OfConditionSetItemsRequestBody ConditionSetItemsRequestBodyResp `json:",inline"`
+	// This field is from variant [UpdateConditionSetItemRequestBodyResp].
+	Name string `json:"name"`
+	// This field is from variant [UpdateConditionSetItemRequestBodyResp].
+	Value string `json:"value"`
+	JSON  struct {
+		OfConditionSetItemsRequestBody respjson.Field
+		Name                           respjson.Field
+		Value                          respjson.Field
+		raw                            string
+	} `json:"-"`
+}
+
+func (r *ConditionSetItemIntentRequestDetailsUnionBody) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 // Response for a condition set item intent
 type ConditionSetItemIntentResponse struct {
 	// Any of "CONDITION_SET_ITEM".
 	IntentType string `json:"intent_type" api:"required"`
 	// The original condition set item request. Method is POST (add items), PUT
-	// (replace items), or DELETE (delete an item)
+	// (replace items), PATCH (update an item), or DELETE (delete an item)
 	RequestDetails ConditionSetItemIntentRequestDetailsUnion `json:"request_details" api:"required"`
 	// Result of condition set item execution (only present if status is 'executed' or
 	// 'failed')
@@ -801,7 +894,7 @@ type ConditionSetItemMutateIntentResponse struct {
 	// Any of "CONDITION_SET_ITEM".
 	IntentType string `json:"intent_type" api:"required"`
 	// The original condition set item request. Method is POST (add items), PUT
-	// (replace items), or DELETE (delete an item)
+	// (replace items), PATCH (update an item), or DELETE (delete an item)
 	RequestDetails ConditionSetItemIntentRequestDetailsUnion `json:"request_details" api:"required"`
 	// Result of condition set item execution (only present if status is 'executed' or
 	// 'failed')
@@ -826,6 +919,38 @@ type ConditionSetItemMutateIntentResponse struct {
 // Returns the unmodified JSON received from the API
 func (r ConditionSetItemMutateIntentResponse) RawJSON() string { return r.JSON.raw }
 func (r *ConditionSetItemMutateIntentResponse) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Response for an intent that updates a single condition set item in place
+type ConditionSetItemUpdateIntentResponse struct {
+	// Any of "CONDITION_SET_ITEM".
+	IntentType string `json:"intent_type" api:"required"`
+	// Request details for updating a single condition set item in place via intent.
+	RequestDetails ConditionSetItemIntentPatchRequestDetails `json:"request_details" api:"required"`
+	// Result of condition set item execution (only present if status is 'executed' or
+	// 'failed')
+	ActionResult BaseActionResult `json:"action_result"`
+	// A condition set for grouping related condition values.
+	ConditionSet ConditionSet `json:"condition_set"`
+	// A single item in a condition set.
+	CurrentResourceData ConditionSetItem `json:"current_resource_data"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		IntentType          respjson.Field
+		RequestDetails      respjson.Field
+		ActionResult        respjson.Field
+		ConditionSet        respjson.Field
+		CurrentResourceData respjson.Field
+		ExtraFields         map[string]respjson.Field
+		raw                 string
+	} `json:"-"`
+	BaseIntentResponse
+}
+
+// Returns the unmodified JSON received from the API
+func (r ConditionSetItemUpdateIntentResponse) RawJSON() string { return r.JSON.raw }
+func (r *ConditionSetItemUpdateIntentResponse) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -1366,6 +1491,7 @@ type IntentResponseUnionRequestDetails struct {
 	// [PolicyRuleRequestBodyResp], [RuleIntentDeleteRequestBody],
 	// [KeyQuorumUpdateRequestBodyResp], [KeyQuorumIntentDeleteRequestBody],
 	// [ConditionSetIntentDeleteRequestBody], [ConditionSetItemsRequestBodyResp],
+	// [UpdateConditionSetItemRequestBodyResp],
 	// [ConditionSetItemIntentDeleteRequestBody]
 	Body   IntentResponseUnionRequestDetailsBody `json:"body"`
 	Method string                                `json:"method"`
@@ -1480,7 +1606,9 @@ type IntentResponseUnionRequestDetailsBody struct {
 	PublicKeys []string `json:"public_keys"`
 	// This field is from variant [KeyQuorumUpdateRequestBodyResp].
 	UserIDs []string `json:"user_ids"`
-	JSON    struct {
+	// This field is from variant [UpdateConditionSetItemRequestBodyResp].
+	Value string `json:"value"`
+	JSON  struct {
 		OfConditionSetItemsRequestBody respjson.Field
 		Method                         respjson.Field
 		Params                         respjson.Field
@@ -1517,6 +1645,7 @@ type IntentResponseUnionRequestDetailsBody struct {
 		KeyQuorumIDs                   respjson.Field
 		PublicKeys                     respjson.Field
 		UserIDs                        respjson.Field
+		Value                          respjson.Field
 		raw                            string
 	} `json:"-"`
 }
@@ -3131,6 +3260,23 @@ func (r IntentTransferParams) MarshalJSON() (data []byte, err error) {
 	return shimjson.Marshal(r.TransferRequestBody)
 }
 func (r *IntentTransferParams) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type IntentUpdateConditionSetItemParams struct {
+	ConditionSetID string `path:"condition_set_id" api:"required" json:"-"`
+	// Fields to update on a condition set item; at least one is required.
+	UpdateConditionSetItemRequestBody UpdateConditionSetItemRequestBody
+	// Request expiry. Value is a Unix timestamp in milliseconds representing the
+	// deadline by which the request must be processed.
+	PrivyRequestExpiry param.Opt[string] `header:"privy-request-expiry,omitzero" json:"-"`
+	paramObj
+}
+
+func (r IntentUpdateConditionSetItemParams) MarshalJSON() (data []byte, err error) {
+	return shimjson.Marshal(r.UpdateConditionSetItemRequestBody)
+}
+func (r *IntentUpdateConditionSetItemParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 

@@ -8056,7 +8056,7 @@ type TransferCustodyOptionsResp struct {
 	// initiation data. Captures how the payment was initiated (channel and subchannel)
 	// and whether Strong Customer Authentication was applied or which SCA exemption
 	// was used.
-	Initiation TransferInitiationResp `json:"initiation" api:"required"`
+	Initiation TransferInitiationResp `json:"initiation"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Initiation  respjson.Field
@@ -8081,14 +8081,12 @@ func (r TransferCustodyOptionsResp) ToParam() TransferCustodyOptions {
 }
 
 // Options for a transfer from a custodial wallet.
-//
-// The property Initiation is required.
 type TransferCustodyOptions struct {
 	// Payment initiation context for transfers sourced from wallets that require
 	// initiation data. Captures how the payment was initiated (channel and subchannel)
 	// and whether Strong Customer Authentication was applied or which SCA exemption
 	// was used.
-	Initiation TransferInitiation `json:"initiation,omitzero" api:"required"`
+	Initiation TransferInitiation `json:"initiation,omitzero"`
 	paramObj
 }
 
@@ -9964,9 +9962,8 @@ type Wallet struct {
 	DisplayName string `json:"display_name"`
 	// The entity a wallet is attributed to.
 	Entity WalletEntity `json:"entity" api:"nullable"`
-	// A customer-provided identifier for mapping to external systems. URL-safe
-	// characters only ([a-zA-Z0-9_-]), max 64 chars. Write-once: cannot be changed
-	// once set.
+	// A customer-provided identifier for mapping the wallet to an external system.
+	// Write-once: cannot be changed once set.
 	ExternalID string `json:"external_id"`
 	// ID of the HD root wallet this wallet was derived from, or null if it was not
 	// derived from another wallet.
@@ -10358,9 +10355,8 @@ type WalletBatchItemInput struct {
 	OwnerID param.Opt[OwnerIDInput] `json:"owner_id,omitzero" format:"cuid2"`
 	// A human-readable label for the wallet.
 	DisplayName param.Opt[string] `json:"display_name,omitzero"`
-	// A customer-provided identifier for mapping to external systems. URL-safe
-	// characters only ([a-zA-Z0-9_-]), max 64 chars. Write-once: cannot be changed
-	// after creation.
+	// A customer-provided identifier for mapping the wallet to an external system.
+	// Write-once: cannot be changed once set.
 	ExternalID param.Opt[string] `json:"external_id,omitzero"`
 	// The owner of the resource, specified as a Privy user ID, a P-256 public key, or
 	// null to remove the current owner.
@@ -12074,9 +12070,8 @@ type WalletUpdateRequestBodyResp struct {
 	AdditionalSigners AdditionalSignerInputResp `json:"additional_signers"`
 	// A human-readable label for the wallet. Set to null to clear.
 	DisplayName string `json:"display_name" api:"nullable"`
-	// A customer-provided identifier for mapping to external systems. URL-safe
-	// characters only ([a-zA-Z0-9_-]), max 64 chars. Write-once: cannot be changed
-	// once set.
+	// A customer-provided identifier for mapping the wallet to an external system.
+	// Write-once: cannot be changed once set.
 	ExternalID string `json:"external_id"`
 	// The owner of the resource, specified as a Privy user ID, a P-256 public key, or
 	// null to remove the current owner.
@@ -12122,9 +12117,8 @@ type WalletUpdateRequestBody struct {
 	// The key quorum ID to set as the owner of the resource. If you provide this, do
 	// not specify an owner.
 	OwnerID param.Opt[OwnerIDInput] `json:"owner_id,omitzero" format:"cuid2"`
-	// A customer-provided identifier for mapping to external systems. URL-safe
-	// characters only ([a-zA-Z0-9_-]), max 64 chars. Write-once: cannot be changed
-	// once set.
+	// A customer-provided identifier for mapping the wallet to an external system.
+	// Write-once: cannot be changed once set.
 	ExternalID param.Opt[string] `json:"external_id,omitzero"`
 	// The owner of the resource, specified as a Privy user ID, a P-256 public key, or
 	// null to remove the current owner.
@@ -12345,9 +12339,8 @@ type WalletNewParams struct {
 	OwnerID param.Opt[OwnerIDInput] `json:"owner_id,omitzero" format:"cuid2"`
 	// A human-readable label for the wallet.
 	DisplayName param.Opt[string] `json:"display_name,omitzero"`
-	// A customer-provided identifier for mapping to external systems. URL-safe
-	// characters only ([a-zA-Z0-9_-]), max 64 chars. Write-once: cannot be changed
-	// after creation.
+	// A customer-provided identifier for mapping the wallet to an external system.
+	// Write-once: cannot be changed once set.
 	ExternalID param.Opt[string] `json:"external_id,omitzero"`
 	// Idempotency keys ensure API requests are executed only once within a 24-hour
 	// window.
@@ -12463,9 +12456,8 @@ type WalletSubmitImportParams struct {
 	OwnerID param.Opt[OwnerIDInput] `json:"owner_id,omitzero" format:"cuid2"`
 	// A human-readable label for the wallet.
 	DisplayName param.Opt[string] `json:"display_name,omitzero"`
-	// A customer-provided identifier for mapping to external systems. URL-safe
-	// characters only ([a-zA-Z0-9_-]), max 64 chars. Write-once: cannot be changed
-	// after creation.
+	// A customer-provided identifier for mapping the wallet to an external system.
+	// Write-once: cannot be changed once set.
 	ExternalID param.Opt[string] `json:"external_id,omitzero"`
 	// The owner of the resource, specified as a Privy user ID, a P-256 public key, or
 	// null to remove the current owner.
@@ -12651,9 +12643,8 @@ type WalletNewWalletsWithRecoveryParamsWallet struct {
 	ChainType WalletChainType `json:"chain_type,omitzero" api:"required"`
 	// A human-readable label for the wallet.
 	DisplayName param.Opt[string] `json:"display_name,omitzero"`
-	// A customer-provided identifier for mapping to external systems. URL-safe
-	// characters only ([a-zA-Z0-9_-]), max 64 chars. Write-once: cannot be changed
-	// after creation.
+	// A customer-provided identifier for mapping the wallet to an external system.
+	// Write-once: cannot be changed once set.
 	ExternalID param.Opt[string] `json:"external_id,omitzero"`
 	// Derives the new wallet from an existing HD root wallet so both share one seed
 	// phrase.

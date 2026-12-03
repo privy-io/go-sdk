@@ -1302,6 +1302,15 @@ func (r *KYBTosRequestBody) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// What a hosted KYC link collects. `incomplete_only` limits it to what the
+// provider still needs.
+type KYCLinkCollect string
+
+const (
+	KYCLinkCollectAll            KYCLinkCollect = "all"
+	KYCLinkCollectIncompleteOnly KYCLinkCollect = "incomplete_only"
+)
+
 // Request body for initiating a hosted KYC flow.
 //
 // The property Provider is required.
@@ -1316,6 +1325,11 @@ type KYCLinksRequestBody struct {
 	Email param.Opt[string] `json:"email,omitzero" format:"email"`
 	// URI to redirect the user after completing KYC.
 	RedirectUri param.Opt[string] `json:"redirect_uri,omitzero" format:"uri"`
+	// What a hosted KYC link collects. `incomplete_only` limits it to what the
+	// provider still needs.
+	//
+	// Any of "all", "incomplete_only".
+	Collect KYCLinkCollect `json:"collect,omitzero"`
 	// Endorsements to request during KYC.
 	Endorsements []KyxEndorsementName `json:"endorsements,omitzero"`
 	// Provider environment (production or sandbox).

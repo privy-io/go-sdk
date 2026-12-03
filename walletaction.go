@@ -1578,6 +1578,10 @@ type TmmfDepositRequestBody struct {
 	Nonce param.Opt[WalletActionNonce] `json:"nonce,omitzero"`
 	// Developer-provided identifier for this request. Must be unique per app.
 	ReferenceID param.Opt[string] `json:"reference_id,omitzero"`
+	// Provider environment (production or sandbox).
+	//
+	// Any of "production", "sandbox".
+	Environment KyxEnvironment `json:"environment,omitzero"`
 	paramObj
 }
 
@@ -1768,6 +1772,10 @@ const (
 type TmmfPosition struct {
 	// Chain the fund is held on, e.g. "ethereum_sepolia".
 	Chain TmmfChain `json:"chain" api:"required"`
+	// Provider environment (production or sandbox).
+	//
+	// Any of "production", "sandbox".
+	Environment KyxEnvironment `json:"environment" api:"required"`
 	// Fund ticker, e.g. "WTGXX". Case-insensitive.
 	Fund TmmfFund `json:"fund" api:"required"`
 	// Publication date of the NAV, e.g. "2026-09-25", or null without one or when the
@@ -1795,6 +1803,7 @@ type TmmfPosition struct {
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Chain                 respjson.Field
+		Environment           respjson.Field
 		Fund                  respjson.Field
 		NavDate               respjson.Field
 		NavUsd                respjson.Field
@@ -1868,6 +1877,10 @@ type TmmfRegisterRequestBody struct {
 	Chain TmmfChain `json:"chain" api:"required"`
 	// The fund provider.
 	Provider TmmfProvider `json:"provider,omitzero" api:"required"`
+	// Provider environment (production or sandbox).
+	//
+	// Any of "production", "sandbox".
+	Environment KyxEnvironment `json:"environment,omitzero"`
 	paramObj
 }
 
@@ -1892,12 +1905,17 @@ const (
 
 // A user's registration with one tMMF provider.
 type TmmfUserRegistration struct {
+	// Provider environment (production or sandbox).
+	//
+	// Any of "production", "sandbox".
+	Environment KyxEnvironment `json:"environment" api:"required"`
 	// The fund provider.
 	Provider TmmfProvider `json:"provider" api:"required"`
 	// A user's registration status with a tMMF provider, read live from the provider.
 	Status TmmfRegistrationStatus `json:"status" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
+		Environment respjson.Field
 		Provider    respjson.Field
 		Status      respjson.Field
 		ExtraFields map[string]respjson.Field
@@ -1945,6 +1963,10 @@ type TmmfUserWalletResponse struct {
 	Address string `json:"address" api:"required"`
 	// Chain the fund is held on, e.g. "ethereum_sepolia".
 	Chain TmmfChain `json:"chain" api:"required"`
+	// Provider environment (production or sandbox).
+	//
+	// Any of "production", "sandbox".
+	Environment KyxEnvironment `json:"environment" api:"required"`
 	// The fund provider.
 	Provider TmmfProvider `json:"provider" api:"required"`
 	// A registered wallet's status with its tMMF provider, read live from the
@@ -1956,6 +1978,7 @@ type TmmfUserWalletResponse struct {
 	JSON struct {
 		Address     respjson.Field
 		Chain       respjson.Field
+		Environment respjson.Field
 		Provider    respjson.Field
 		Status      respjson.Field
 		WalletID    respjson.Field
@@ -1978,6 +2001,10 @@ type TmmfWalletResponse struct {
 	Chain TmmfChain `json:"chain" api:"required"`
 	// Unix timestamp in milliseconds when the wallet registration was created.
 	CreatedAt int64 `json:"created_at" api:"required"`
+	// Provider environment (production or sandbox).
+	//
+	// Any of "production", "sandbox".
+	Environment KyxEnvironment `json:"environment" api:"required"`
 	// The fund provider.
 	Provider TmmfProvider `json:"provider" api:"required"`
 	// A registered wallet's status with its tMMF provider, read live from the
@@ -1994,6 +2021,7 @@ type TmmfWalletResponse struct {
 		Address     respjson.Field
 		Chain       respjson.Field
 		CreatedAt   respjson.Field
+		Environment respjson.Field
 		Provider    respjson.Field
 		Status      respjson.Field
 		UpdatedAt   respjson.Field
@@ -2103,6 +2131,10 @@ type TmmfWithdrawRequestBody struct {
 	Nonce param.Opt[WalletActionNonce] `json:"nonce,omitzero"`
 	// Developer-provided identifier for this request. Must be unique per app.
 	ReferenceID param.Opt[string] `json:"reference_id,omitzero"`
+	// Provider environment (production or sandbox).
+	//
+	// Any of "production", "sandbox".
+	Environment KyxEnvironment `json:"environment,omitzero"`
 	paramObj
 }
 

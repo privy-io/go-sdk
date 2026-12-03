@@ -948,11 +948,14 @@ func (r *TestAccount) UnmarshalJSON(data []byte) error {
 // Response for listing test accounts for an app.
 type TestAccountsResponse struct {
 	Data []TestAccount `json:"data" api:"required"`
+	// Maximum number of test accounts the app can create.
+	MaxTestAccounts int64 `json:"max_test_accounts" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		Data        respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
+		Data            respjson.Field
+		MaxTestAccounts respjson.Field
+		ExtraFields     map[string]respjson.Field
+		raw             string
 	} `json:"-"`
 }
 

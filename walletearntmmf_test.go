@@ -37,6 +37,7 @@ func TestWalletEarnTmmfDepositWithOptionalParams(t *testing.T) {
 				DepositAsset: "USDC",
 				Fund:         "WTGXX",
 				OrderType:    privyclient.TmmfOrderTypeSecondary,
+				Environment:  privyclient.KyxEnvironmentProduction,
 				Nonce:        privyclient.String("xxxxxxxxxxxxxxxxxxxxxxxx"),
 				ReferenceID:  privyclient.String("x"),
 			},
@@ -72,11 +73,12 @@ func TestWalletEarnTmmfListPositionsWithOptionalParams(t *testing.T) {
 		context.TODO(),
 		"wallet_id",
 		privyclient.WalletEarnTmmfListPositionsParams{
-			Chain:    privyclient.String("ethereum_sepolia"),
-			Cursor:   privyclient.String("x"),
-			Fund:     privyclient.String("WTGXX"),
-			Limit:    privyclient.Int(1),
-			Provider: privyclient.TmmfProviderWisdomtree,
+			Chain:       privyclient.String("ethereum_sepolia"),
+			Cursor:      privyclient.String("x"),
+			Environment: privyclient.KyxEnvironmentProduction,
+			Fund:        privyclient.String("WTGXX"),
+			Limit:       privyclient.Int(1),
+			Provider:    privyclient.TmmfProviderWisdomtree,
 		},
 	)
 	if err != nil {
@@ -88,7 +90,7 @@ func TestWalletEarnTmmfListPositionsWithOptionalParams(t *testing.T) {
 	}
 }
 
-func TestWalletEarnTmmfRegister(t *testing.T) {
+func TestWalletEarnTmmfRegisterWithOptionalParams(t *testing.T) {
 	t.Skip("Mock server tests are disabled")
 	baseURL := "http://localhost:4010"
 	if envURL, ok := os.LookupEnv("TEST_API_BASE_URL"); ok {
@@ -107,8 +109,9 @@ func TestWalletEarnTmmfRegister(t *testing.T) {
 		"wallet_id",
 		privyclient.WalletEarnTmmfRegisterParams{
 			TmmfRegisterRequestBody: privyclient.TmmfRegisterRequestBody{
-				Chain:    "ethereum_sepolia",
-				Provider: privyclient.TmmfProviderWisdomtree,
+				Chain:       "ethereum_sepolia",
+				Provider:    privyclient.TmmfProviderWisdomtree,
+				Environment: privyclient.KyxEnvironmentProduction,
 			},
 		},
 	)
@@ -145,6 +148,7 @@ func TestWalletEarnTmmfWithdrawWithOptionalParams(t *testing.T) {
 				OrderType:     privyclient.TmmfOrderTypePrimary,
 				Shares:        "1000.000000",
 				WithdrawAsset: "USDC",
+				Environment:   privyclient.KyxEnvironmentProduction,
 				Nonce:         privyclient.String("xxxxxxxxxxxxxxxxxxxxxxxx"),
 				ReferenceID:   privyclient.String("x"),
 			},
