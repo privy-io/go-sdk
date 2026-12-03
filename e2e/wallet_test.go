@@ -4,8 +4,10 @@ import (
 	"crypto/ed25519"
 	"crypto/rand"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	randv2 "math/rand/v2"
+	"net/http"
 	"strings"
 	"testing"
 
@@ -111,13 +113,29 @@ func TestWallets(t *testing.T) {
 			PrivateKeys: []string{res.p256KeyPair.PrivateKey},
 		}
 
-		// Update the wallet to be ownerless
-		result, err := client.Wallets.Update(
+		// Owner changes on existing wallets are blocked for every caller
+		_, err = client.Wallets.Update(
 			ctx,
 			walletID,
 			WalletUpdateParams{
 				WalletUpdateRequestBody: WalletUpdateRequestBody{
 					Owner: param.NullStruct[OwnerInputUnion](),
+				},
+			},
+			WithAuthorizationContext(authCtx),
+		)
+		var apiErr *Error
+		if !errors.As(err, &apiErr) || apiErr.StatusCode != http.StatusForbidden {
+			t.Fatalf("expected 403 when removing the owner, got %v", err)
+		}
+
+		// Other fields can still be updated, and the owner is unchanged
+		result, err := client.Wallets.Update(
+			ctx,
+			walletID,
+			WalletUpdateParams{
+				WalletUpdateRequestBody: WalletUpdateRequestBody{
+					DisplayName: String("go-sdk-test-updated"),
 				},
 			},
 			WithAuthorizationContext(authCtx),
@@ -129,31 +147,11 @@ func TestWallets(t *testing.T) {
 		if result.ID != walletID {
 			t.Fatalf("expected wallet ID %s, got %s", walletID, result.ID)
 		}
-
-		// Check no OwnerID (empty string)
-		if result.OwnerID != "" {
-			t.Fatalf("expected wallet to have no owner, got %s", result.OwnerID)
+		if result.DisplayName != "go-sdk-test-updated" {
+			t.Errorf("expected display name to be updated, got %q", result.DisplayName)
 		}
-
-		// Update the wallet back to be owned by the P256 key
-		result2, err := client.Wallets.Update(
-			ctx,
-			walletID,
-			WalletUpdateParams{
-				WalletUpdateRequestBody: WalletUpdateRequestBody{
-					Owner: OwnerInputUnion{
-						OfOwnerInputPublicKey: &OwnerInputPublicKey{PublicKey: res.p256KeyPair.PublicKey},
-					},
-				},
-			},
-			WithAuthorizationContext(authCtx),
-		)
-		if err != nil {
-			t.Fatalf("failed to update wallet: %v", err)
-		}
-
-		if result2.ID != walletID {
-			t.Errorf("expected wallet ID %s, got %s", walletID, result2.ID)
+		if result.OwnerID != wallet.OwnerID {
+			t.Errorf("expected owner %s to be unchanged, got %s", wallet.OwnerID, result.OwnerID)
 		}
 	})
 

@@ -201,15 +201,9 @@ func TestRequestExpiry_Intents(t *testing.T) {
 	updateWallet := func(t *testing.T, c *PrivyClient, opts ...RequestOption) *WalletIntentResponse {
 		t.Helper()
 		walletID, _ := newKeyOwnedWallet(t, ctx, client, WalletChainTypeTron)
-		newOwner, err := authorization.GenerateP256KeyPair()
-		if err != nil {
-			t.Fatalf("failed to generate P256 key pair: %v", err)
-		}
 		intent, err := c.Intents.UpdateWallet(ctx, walletID, IntentUpdateWalletParams{
 			WalletUpdateRequestBody: WalletUpdateRequestBody{
-				Owner: OwnerInputUnion{
-					OfOwnerInputPublicKey: &OwnerInputPublicKey{PublicKey: newOwner.PublicKey},
-				},
+				DisplayName: String("go-sdk-test-intent-wallet-updated"),
 			},
 		}, opts...)
 		if err != nil {
