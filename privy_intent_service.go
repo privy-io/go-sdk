@@ -196,6 +196,18 @@ func (s *PrivyIntentService) NewConditionSetItems(
 	return s.IntentService.NewConditionSetItems(ctx, conditionSetID, params, options.RequestOptions...)
 }
 
+// UpdateConditionSetItem executes an update-condition-set-item intent.
+func (s *PrivyIntentService) UpdateConditionSetItem(
+	ctx context.Context,
+	conditionSetItemID string,
+	params IntentUpdateConditionSetItemParams,
+	opts ...RequestOption,
+) (*ConditionSetItemUpdateIntentResponse, error) {
+	options := applyRequestOptions(opts)
+	s.setRequestExpiry(options, &params.PrivyRequestExpiry)
+	return s.IntentService.UpdateConditionSetItem(ctx, conditionSetItemID, params, options.RequestOptions...)
+}
+
 // UpdateConditionSetItems executes a replace-condition-set-items intent.
 func (s *PrivyIntentService) UpdateConditionSetItems(
 	ctx context.Context,

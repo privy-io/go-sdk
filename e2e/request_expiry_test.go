@@ -438,6 +438,19 @@ func TestRequestExpiry_IntentConditionSets(t *testing.T) {
 		expectCustomIntentExpiry(t, intent.BaseIntentResponse, expiry)
 	})
 
+	t.Run("UpdateItemDefaultsTo72Hours", func(t *testing.T) {
+		before := time.Now().UnixMilli()
+		intent, err := client.Intents.UpdateConditionSetItem(ctx, conditionSetItemID, IntentUpdateConditionSetItemParams{
+			ConditionSetID:                    conditionSetID,
+			UpdateConditionSetItemRequestBody: UpdateConditionSetItemRequestBody{Name: String("renamed")},
+		})
+		after := time.Now().UnixMilli()
+		if err != nil {
+			t.Fatalf("failed to create update condition set item intent: %v", err)
+		}
+		expectDefaultIntentExpiry(t, intent.BaseIntentResponse, before, after)
+	})
+
 	t.Run("DeleteItemUsesPerCall", func(t *testing.T) {
 		expiry := RequestExpiry(60 * 60 * 1000)
 		intent, err := client.Intents.DeleteConditionSetItem(ctx, conditionSetItemID, IntentDeleteConditionSetItemParams{
