@@ -1595,6 +1595,122 @@ func (r *TmmfDepositRequestBody) UnmarshalJSON(data []byte) error {
 
 type TmmfFund = string
 
+// A tMMF fund's latest NAV, yields, and expense ratios. Fields read from the
+// provider are null when that call fails.
+type TmmfFundResponse struct {
+	// Net expense ratio as a decimal, e.g. "0.0025" for 0.25%, or null without one or
+	// when the provider call fails.
+	ExpenseRatio string `json:"expense_ratio" api:"required"`
+	// Fund ticker, e.g. "WTGXX". Case-insensitive.
+	Fund TmmfFund `json:"fund" api:"required"`
+	// The fund's total assets under management in USD, as a decimal string. Null
+	// without a chain, or when the provider reports none.
+	FundAssetsUsd string `json:"fund_assets_usd" api:"required"`
+	// Expense ratio before fee waivers as a decimal, or null without one or when the
+	// provider call fails.
+	GrossExpenseRatio string `json:"gross_expense_ratio" api:"required"`
+	// Smallest USD amount a purchase must pay. Sales have no minimum.
+	MinimumOrderUsd string `json:"minimum_order_usd" api:"required"`
+	// Publication date of the NAV, e.g. "2026-09-25", or null without one or when the
+	// provider call fails.
+	NavDate string `json:"nav_date" api:"required"`
+	// Latest published NAV per share in USD, or null when the provider call fails.
+	NavUsd string `json:"nav_usd" api:"required"`
+	// The fund provider.
+	Provider TmmfProvider `json:"provider" api:"required"`
+	// A yield the provider published for a fund, and its date.
+	SevenDayEffectiveYield TmmfFundYield `json:"seven_day_effective_yield" api:"required"`
+	// A yield the provider published for a fund, and its date.
+	SevenDayYield TmmfFundYield `json:"seven_day_yield" api:"required"`
+	// The provider's trade terms for the fund on a chain, for each market.
+	TradeTerms TmmfFundTradeTerms `json:"trade_terms" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ExpenseRatio           respjson.Field
+		Fund                   respjson.Field
+		FundAssetsUsd          respjson.Field
+		GrossExpenseRatio      respjson.Field
+		MinimumOrderUsd        respjson.Field
+		NavDate                respjson.Field
+		NavUsd                 respjson.Field
+		Provider               respjson.Field
+		SevenDayEffectiveYield respjson.Field
+		SevenDayYield          respjson.Field
+		TradeTerms             respjson.Field
+		ExtraFields            map[string]respjson.Field
+		raw                    string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r TmmfFundResponse) RawJSON() string { return r.JSON.raw }
+func (r *TmmfFundResponse) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The provider's trade terms for the fund on a chain, for each market.
+type TmmfFundTradeTerms struct {
+	// The provider's trade terms for each side of a trade in one market.
+	Primary TmmfMarketTradeTerms `json:"primary" api:"required"`
+	// The provider's trade terms for each side of a trade in one market.
+	Secondary TmmfMarketTradeTerms `json:"secondary" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Primary     respjson.Field
+		Secondary   respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r TmmfFundTradeTerms) RawJSON() string { return r.JSON.raw }
+func (r *TmmfFundTradeTerms) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A yield the provider published for a fund, and its date.
+type TmmfFundYield struct {
+	// Date of the yield, e.g. "2026-10-29".
+	Date string `json:"date" api:"required"`
+	// The yield as a decimal, e.g. "0.0374" for 3.74%.
+	Value string `json:"value" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Date        respjson.Field
+		Value       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r TmmfFundYield) RawJSON() string { return r.JSON.raw }
+func (r *TmmfFundYield) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The provider's trade terms for each side of a trade in one market.
+type TmmfMarketTradeTerms struct {
+	// The provider's fee and share price for one side of a trade, in USDC.
+	Deposit TmmfTradeTerms `json:"deposit" api:"required"`
+	// The provider's fee and share price for one side of a trade, in USDC.
+	Withdraw TmmfTradeTerms `json:"withdraw" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Deposit     respjson.Field
+		Withdraw    respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r TmmfMarketTradeTerms) RawJSON() string { return r.JSON.raw }
+func (r *TmmfMarketTradeTerms) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 // TmmfOrderActionResponseUnion contains all possible properties and values from
 // [TmmfDepositActionResponse], [TmmfWithdrawActionResponse].
 //
@@ -1902,6 +2018,27 @@ const (
 	TmmfRegistrationStatusRejected       TmmfRegistrationStatus = "rejected"
 	TmmfRegistrationStatusSuspended      TmmfRegistrationStatus = "suspended"
 )
+
+// The provider's fee and share price for one side of a trade, in USDC.
+type TmmfTradeTerms struct {
+	// The fee in basis points, e.g. "25" for 0.25%.
+	FeeBps string `json:"fee_bps" api:"required"`
+	// The current price of a fund share in USDC, as a decimal string.
+	Rate string `json:"rate" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		FeeBps      respjson.Field
+		Rate        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r TmmfTradeTerms) RawJSON() string { return r.JSON.raw }
+func (r *TmmfTradeTerms) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
 
 // A user's registration with one tMMF provider.
 type TmmfUserRegistration struct {

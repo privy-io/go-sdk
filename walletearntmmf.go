@@ -62,6 +62,19 @@ func (r *WalletEarnTmmfService) Deposit(ctx context.Context, walletID string, pa
 	return res, err
 }
 
+// Returns a fund's latest NAV, 7-day yields, expense ratios, and minimum order.
+// With `chain`, it also returns the provider's trade terms and the fund's assets.
+func (r *WalletEarnTmmfService) FundDetails(ctx context.Context, fund TmmfFund, query WalletEarnTmmfFundDetailsParams, opts ...option.RequestOption) (res *TmmfFundResponse, err error) {
+	opts = slices.Concat(r.options, opts)
+	if fund == "" {
+		err = errors.New("missing required fund parameter")
+		return nil, err
+	}
+	path := fmt.Sprintf("v1/earn/tmmf/funds/%s", url.PathEscape(fund))
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodGet, path, query, &res, opts...)
+	return res, err
+}
+
 // Returns a page of the wallet's tMMF positions for all providers: shares, their
 // USD value at the latest NAV, pending dividends, and pending orders.
 func (r *WalletEarnTmmfService) ListPositions(ctx context.Context, walletID string, query WalletEarnTmmfListPositionsParams, opts ...option.RequestOption) (res *TmmfPositionResponse, err error) {
@@ -132,6 +145,25 @@ func (r WalletEarnTmmfDepositParams) MarshalJSON() (data []byte, err error) {
 }
 func (r *WalletEarnTmmfDepositParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
+}
+
+type WalletEarnTmmfFundDetailsParams struct {
+	// Chain to return the trade terms for. Without it, trade_terms is null.
+	Chain param.Opt[TmmfChain] `query:"chain,omitzero" json:"-"`
+	// Provider environment. Defaults to sandbox.
+	//
+	// Any of "production", "sandbox".
+	Environment KyxEnvironment `query:"environment,omitzero" json:"-"`
+	paramObj
+}
+
+// URLQuery serializes [WalletEarnTmmfFundDetailsParams]'s query parameters as
+// `url.Values`.
+func (r WalletEarnTmmfFundDetailsParams) URLQuery() (v url.Values, err error) {
+	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
+		ArrayFormat:  apiquery.ArrayQueryFormatComma,
+		NestedFormat: apiquery.NestedQueryFormatBrackets,
+	})
 }
 
 type WalletEarnTmmfListPositionsParams struct {
