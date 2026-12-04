@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.20.0](https://github.com/privy-io/go-sdk-private/compare/v0.19.0...v0.20.0) (2026-12-04)
+
+
+### Features
+
+* **api:** api update ([e658c74](https://github.com/privy-io/go-sdk-private/commit/e658c74e5e3498c976faab9686200608046aeef4))
+* **api:** api update ([e4e7a43](https://github.com/privy-io/go-sdk-private/commit/e4e7a43b24ff4d4d78c8518b9eba7a082e550eca))
+* **api:** api update ([f6bc805](https://github.com/privy-io/go-sdk-private/commit/f6bc805b0aebb03358d047942993b9702de8fde1))
+* **api:** api update ([3845d42](https://github.com/privy-io/go-sdk-private/commit/3845d421b5a802ce7ae06bf6af5090a1449f3d9d))
+* **api:** api update ([f5fcd95](https://github.com/privy-io/go-sdk-private/commit/f5fcd9513afcde87d3269c706de698eb27f2b12a))
+* **api:** api update ([150e5a2](https://github.com/privy-io/go-sdk-private/commit/150e5a26aba885fd68a60e34f5686c52420a19fd))
+
+
+### Bug Fixes
+
+* **intents:** wrap UpdateConditionSetItem with request expiry ([#42](https://github.com/privy-io/go-sdk-private/issues/42)) ([700c56f](https://github.com/privy-io/go-sdk-private/commit/700c56ff7bf3b1b0e945a1369b854a3bf361bcb4))
+
+
+### Chores
+
+* **ci:** remove stainless-sdks repo logic ([#40](https://github.com/privy-io/go-sdk-private/issues/40)) ([3ae0d02](https://github.com/privy-io/go-sdk-private/commit/3ae0d02025f5b19e2457bf44661eeb8eac0522cb))
+
 ## [0.19.0](https://github.com/privy-io/go-sdk-private/compare/v0.18.0...v0.19.0) (2026-11-20)
 
 
